@@ -1,0 +1,572 @@
+"""Generate landing-bold.html.
+
+Code snippets are extracted verbatim from index.html so the technical content stays identical.
+Usage (from the repo root): python3 tools/gen_landing.py .
+"""
+import re
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+index = (root / "index.html").read_text(encoding="utf-8-sig")
+
+# ---------------------------------------------------------------- shared content
+grid = index[index.index('class="row g-4 snippet-grid"'):index.index('<section id="about">')]
+SNIPPETS = []
+for title, legend, code in re.findall(
+        r'snippet-carousel-title[^>]*>(.*?)</span>\s*<span class="snippet-carousel-legend">(.*?)</span>'
+        r'.*?<pre class="snippet-carousel-body"><code>(.*?)</code></pre>', grid, re.S):
+    SNIPPETS.append(dict(title=title.strip(), legend=legend.strip(), code=code.rstrip()))
+assert len(SNIPPETS) == 4, SNIPPETS
+FILES = ["jeka.properties", "jeka.project.deps", "jeka-src/Custom.java", "jeka-src/Task.java"]
+for s, f in zip(SNIPPETS, FILES):
+    s["file"] = f
+
+# Syntax notes added under the legends on landing-bold.html only, for readers who have never seen JeKa.
+SYNTAX_NOTES = {
+    "Build Configuration": "Keys starting with <code>@</code> configure a KBean, JeKa's plugin unit: "
+                           "<code>@jacoco.htmlReport=false</code> sets the <code>htmlReport</code> field of the "
+                           "<code>jacoco</code> KBean.",
+    "Dependencies Declaration": "<code>[version]</code> pins versions: <code>*</code> covers a whole group and "
+                                "<code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a "
+                                "transitive dependency.",
+}
+assert set(SYNTAX_NOTES) <= {s["title"] for s in SNIPPETS}, "a SYNTAX_NOTES key no longer matches a snippet title"
+for s in SNIPPETS:
+    if s["title"] in SYNTAX_NOTES:
+        s["note"] = SYNTAX_NOTES[s["title"]]
+
+def _tok(line):
+    """Highlight one line of a properties or deps file with the snippet-token classes."""
+    if not line:
+        return ""
+    if line.startswith("["):
+        return f'<span class="snippet-token-section">{line}</span>'
+    parts = line.split(":")
+    if len(parts) == 3 and "=" not in line:  # group:artifact:version[@type]
+        return f'{parts[0]}:{parts[1]}:<span class="snippet-token-version">{parts[2]}</span>'
+    if "=" in line:
+        k, v = line.split("=", 1)
+        return f'<span class="snippet-token-key">{k}</span>=' + (f'<span class="snippet-token-value">{v}</span>' if v else "")
+    return line
+
+
+# The complete build files of the benchmark's Spring Boot app (jeka-dev/benchmark-jeka-maven-gradle, measured
+# commit c95ef7e). jeka.project.deps is verbatim but writes the BOM with the @pom syntax. jeka.properties drops the lines the build does not need
+# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to 0.11.75, where the native dependency
+# engine is the default. Non-blank lines: JeKa 4 + 8 = 12; pom.xml 51 and build.gradle 35 at that commit.
+BENCH_PROPS = """jeka.version=0.11.75
+jeka.java.version=25
+
+jeka.classpath=dev.jeka:springboot-plugin
+@springboot=on"""
+BENCH_DEPS = """[version]
+org.springframework.boot:spring-boot-dependencies:4.2.0@pom
+
+[compile]
+org.springframework.boot:spring-boot-starter-webmvc
+org.springframework.boot:spring-boot-starter-graphql
+org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1
+
+[test]
+org.springframework.boot:spring-boot-starter-test"""
+HERO_PROPS = "\n".join(_tok(l) for l in BENCH_PROPS.split("\n"))
+HERO_DEPS = "\n".join(_tok(l) for l in BENCH_DEPS.split("\n"))
+BUILD_LINES = dict(jeka=sum(1 for l in (BENCH_PROPS + "\n" + BENCH_DEPS).split("\n") if l.strip()), maven=51, gradle=35)
+assert BUILD_LINES["jeka"] == 12, BUILD_LINES
+
+TITLE = "The build tool that speaks Java"
+SUBTITLE = "Configure with properties. Customize with Java."
+QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
+BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
+
+NAV = [("Github", "https://github.com/jeka-dev/jeka", True),
+       ("Videos", "#seeinaction", False),
+       ("Examples", "https://jeka-dev.github.io/jeka/examples/", True),
+       ("Documentation", "https://jeka-dev.github.io/jeka", True)]
+
+# The original arguments, regrouped into 4 pillars.
+PILLARS = [
+    dict(icon="bi-braces", title="Properties first, Java when you need it",
+         text="Start with zero configuration and tune standard needs in a properties file. When no plugin does what "
+              "you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent "
+              "write it: no plugin project to set up, nothing to publish.",
+         tags=["Zero-config", "Properties", "Pure Java"]),
+    dict(icon="bi-robot", title="Made for fresh machines",
+         text="JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a "
+              "container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from "
+              "<code>jeka --help</code> and read little: about 660 tokens of output per session in the "
+              f'<a href="{BENCH_URL}#agent">benchmark</a>, against 1.3k with Gradle and 143k with Maven.',
+         tags=["Zero install", "CI", "Agent-friendly"]),
+    dict(icon="bi-git", title="Ship from source, no binaries",
+         text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
+              "clones and builds it on the first run, with the JDK it needs, then reuses the build. "
+              "<code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native "
+              "executable, and <code>app: update</code> keeps it current: a package manager for source code.",
+         tags=["Run from Git", "app: install", "Native"]),
+    dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
+         text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
+              "images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, "
+              "JaCoCo, Nexus, Protobuf, OpenAPI.",
+         tags=["Native", "Docker", "Plugins"]),
+]
+
+# Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
+# They must not repeat the pillars, and benchmark figures must match BENCH below.
+FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR", None),
+         ("bi-stopwatch", "8.9 s", "first test run in a fresh container (Maven 12.6 s, Gradle 20.8 s)", "#agent"),
+         ("bi-box-seam", "45% smaller", "JVM Docker images than Maven and Gradle", "#sizes")]
+
+# Figures from the published benchmark (campaign of 1 December 2026). Only quote its own numbers, and keep
+# the "no tool wins everywhere" caveat next to them. Values are (tool, number used for the bar, label).
+BENCH = [
+    dict(title="Cold start", ctx="First test run in a fresh container, as an AI agent starts",
+         rows=[("Maven", 12.6, "12.6 s"), ("JeKa", 8.9, "8.9 s"), ("Gradle", 20.8, "20.8 s")]),
+    dict(title="JVM Docker image", ctx="GitHub Actions, no cache, median of 3 runners",
+         rows=[("Maven", 71, "71 s"), ("JeKa", 20, "20 s"), ("Gradle", 76, "76 s")]),
+    dict(title="Docker image size", ctx="JVM image of the same application",
+         rows=[("Maven", 676, "676 MB"), ("JeKa", 375, "375 MB"), ("Gradle", 676, "676 MB")]),
+    dict(title="Output read by an agent", ctx="Build output of a whole 5-step session, in tokens",
+         rows=[("Maven", 143000, "≈ 143k"), ("JeKa", 663, "≈ 663"), ("Gradle", 1300, "≈ 1.3k")]),
+]
+
+YOUTUBE = [("Write Robust Scripts in Java", "r-PUX6amBrw"),
+           ("Build Cloud-Native Spring-Boot Applications", "yfmaAwAjJ2w")]
+ASCIINEMA = [("Discover JeKa in Terminal", "6hW6WraVVM1QEVXQYwtP1rpE6"),
+             ('Run Applications Directly from Remote <a href="https://github.com/jeka-dev/demo-cowsay">Git repo</a>',
+              "CxvamfPUaCNV7aq3Ll9XBxmza")]
+
+TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
+         ("Git", "https://git-scm.com/", "git.png"),
+         ("Nexus", "https://www.sonatype.com/products/sonatype-nexus-repository", "nexus.png"),
+         ("Kotlin", "https://kotlinlang.org/", "kotlin.png"),
+         ("Spring Boot", "https://spring.io/projects/spring-boot#overview", "spring-boot-logo-300x158.png"),
+         ("Docker", "https://www.docker.com/", "docker.png"),
+         ("GraalVM", "https://www.graalvm.org/", "graal.png"),
+         ("Node.js", "https://nodejs.org/en", "node.png"),
+         ("OpenAI", "https://openai.com/", "open.png"),
+         ("SonarQube", "https://www.sonarsource.com/products/sonarqube/", "sonar.png"),
+         ("Protobuf", "https://protobuf.dev/", "protobuf.png")]
+
+
+# ---------------------------------------------------------------- shared HTML helpers
+def head(title_suffix, fonts, css):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>JeKa : {TITLE} ({title_suffix})</title>
+    <meta name="description" content="JeKa, the build tool that speaks Java. Drop XML and DSLs: configure with properties, customize with Java.">
+    <meta property="og:image" content="https://jeka.dev/img/site-screenshot.png">
+    <link rel="shortcut icon" href="img/plain-logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">
+    <link rel="stylesheet" href="css/icon.min.css">
+    <style>{css}</style>
+</head>
+"""
+
+
+def nav_links(cls=""):
+    out = []
+    for label, href, ext in NAV:
+        tgt = ' target="_blank" rel="noopener"' if ext else ""
+        out.append(f'<a class="{cls}" href="{href}"{tgt}>{label}</a>')
+    return "\n            ".join(out)
+
+
+def cta_buttons(primary_cls, secondary_cls):
+    return f"""<a class="{primary_cls}" href="{QUICK_START}" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Quick Start</a>
+            <a class="{secondary_cls}" href="#seeinaction"><i class="bi bi-youtube"></i> Watch Video</a>"""
+
+
+def code(c):
+    return f'<pre class="code"><code>{c}</code></pre>'
+
+
+def videos(card_cls="video"):
+    items = []
+    for title, vid in YOUTUBE:
+        items.append(f"""<figure class="{card_cls}">
+                <figcaption>{title}</figcaption>
+                <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/{vid}?controls=1&amp;vq=hd1080"
+                    title="{title}" frameborder="0" loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+            </figure>""")
+    for title, cid in ASCIINEMA:
+        items.append(f"""<figure class="{card_cls}">
+                <figcaption>{title}</figcaption>
+                <div class="cast"><script async id="asciicast-{cid}" src="https://asciinema.org/a/{cid}.js"></script></div>
+            </figure>""")
+    return "\n            ".join(items)
+
+
+def techs(cls="tech"):
+    return "\n            ".join(
+        f'<a class="{cls}" href="{href}" target="_blank" rel="noopener" title="{name}"><img src="img/3rdParty/{img}" alt="{name}"></a>'
+        for name, href, img in TECHS)
+
+
+def footer(cls):
+    return f"""<footer class="{cls}">
+    <div class="wrap footer-grid">
+        <div>
+            <a class="footer-brand" href="#"><img src="img/Icon_app.png" alt=""> Jeka.dev</a>
+            <p><img alt="Maven Central" src="https://img.shields.io/maven-central/v/dev.jeka/jeka-core.svg?label=Latest+Version&amp;color=34D058"></p>
+            <p class="social">
+                <a href="mailto:support@jeka.dev" aria-label="Email"><i class="bi bi-envelope"></i></a>
+                <a href="https://github.com/jeka-dev/jeka" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                <a href="https://twitter.com/JekaBuildTool" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://www.youtube.com/channel/UCatTnHVkq0UVGdbvDVtsm1w" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                <a href="https://projects.ow2.org/view/jeka" target="_blank" rel="noopener"><img class="ow2" src="img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg" alt="OW2"></a>
+            </p>
+        </div>
+        <div>
+            <h4>Links</h4>
+            <a href="https://github.com/jeka-dev/jeka">Github</a>
+            <a href="https://www.youtube.com/@JeKaBuildTool">Videos</a>
+            <a href="https://jeka-dev.github.io/jeka">Documentation</a>
+            <a href="https://jeka-dev.github.io/jeka/examples/">Examples</a>
+        </div>
+        <div>
+            <h4>Need help?</h4>
+            <a href="https://github.com/jeka-dev/jeka/issues">Github Issues</a>
+            <a href="https://github.com/orgs/jeka-dev/discussions">Github Discussion</a>
+            <a href="https://jeka-dev.github.io/jeka/faq/">FAQ's</a>
+        </div>
+        <div>
+            <h4>Contributing to JeKa</h4>
+            <p>Fixing bugs, suggesting features, or improving documentation, your input is invaluable.</p>
+            <a href="https://github.com/jeka-dev/jeka/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener"><img src="img/mascot.png" width="40" alt=""> Collaborate Now <i class="bi bi-chevron-right"></i></a>
+        </div>
+    </div>
+    <div class="wrap copyright">Copyright © <b>JeKa</b>. All rights reserved. Icons by <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>.</div>
+</footer>
+"""
+
+
+SMOOTH = """<script>
+document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+        var id = a.getAttribute('href');
+        if (id.length < 2) return;
+        var t = document.querySelector(id);
+        if (t) { e.preventDefault(); t.scrollIntoView({behavior: 'smooth'}); }
+    });
+});
+</script>"""
+
+MENU_JS = """<script>
+(function () {
+    var header = document.querySelector('body > header');
+    var btn = header.querySelector('.menu-btn');
+    var icon = btn.querySelector('i');
+    function setOpen(open) {
+        header.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open);
+        icon.className = open ? 'bi bi-x-lg' : 'bi bi-list';
+    }
+    btn.addEventListener('click', function () { setOpen(!header.classList.contains('open')); });
+    header.querySelectorAll('nav a').forEach(function (a) {
+        a.addEventListener('click', function () { setOpen(false); });
+    });
+})();
+</script>"""
+
+BASE_CSS = """
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:hidden}
+img{max-width:100%}
+a{color:inherit}
+.wrap{max-width:var(--maxw,1120px);margin:0 auto;padding:0 24px}
+pre.code{margin:0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;tab-size:4}
+pre.code code{font-family:inherit;white-space:pre}
+.frame{position:relative;aspect-ratio:16/9;width:100%}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cast{width:100%;overflow:hidden}
+.cast iframe{width:100%!important;max-width:100%}
+figure{margin:0}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:32px;padding-top:56px;padding-bottom:32px}
+.footer-grid h4{margin:0 0 12px;font-size:15px}
+.footer-grid a{display:block;text-decoration:none;margin-bottom:8px}
+.footer-grid .social a{display:inline-block;margin-right:12px;font-size:18px;vertical-align:middle}
+.footer-grid .ow2{width:63px;vertical-align:middle}
+.footer-brand{font-weight:700;font-size:22px;display:flex!important;align-items:center;gap:8px}
+.footer-brand img{width:36px}
+.copyright{padding-top:20px;padding-bottom:28px;font-size:13px;text-align:center}
+.copyright a{display:inline}
+.pillar code{font:.9em 'JetBrains Mono',monospace;padding:1px 6px;border-radius:5px;background:rgba(127,127,127,.16);white-space:nowrap}
+@media (max-width:860px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.wrap{padding:0 16px}.footer-grid{grid-template-columns:1fr}}
+"""
+
+
+def write(name, html):
+    (root / name).write_text(html, encoding="utf-8")
+    print("wrote", name, len(html), "bytes")
+
+
+# ================================================================= BOLD LAYOUT
+BOLD_CSS = BASE_CSS + """
+:root{--ink:#0d0b1f;--paper:#ffffff;--lilac:#f3efff;--violet:#6d4aff;--pink:#ff4f8b;--coral:#ff6472;--yellow:#ffd23f;
+ --navy:#12102b;--muted:#5d5a72;--maxw:1200px}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif}
+header{position:absolute;top:0;left:0;right:0;z-index:10}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:80px;color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px 'Space Grotesk',sans-serif;text-decoration:none}
+.brand img{width:34px}
+nav{display:flex;gap:26px}
+nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
+nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.hero{background:linear-gradient(125deg,#4b2bd6 0%,var(--violet) 35%,#c044d6 70%,var(--coral) 100%);color:#fff;padding:170px 0 120px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-180px;top:-120px;width:620px;height:620px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center}
+h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margin:26px 0 24px;font-weight:700}
+.lead{font-size:clamp(19px,2.2vw,24px);margin:0;opacity:.95;font-weight:500}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:17px 30px;border-radius:999px;font:700 16px 'Inter',sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:#fff;color:var(--violet);box-shadow:0 12px 30px rgba(13,11,31,.25)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-outline{border:2px solid rgba(255,255,255,.7);color:#fff}
+.hero-cards{display:flex;flex-direction:column;gap:14px}
+.card-code{background:rgba(13,11,31,.82);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(13,11,31,.35)}
+.card-code .fname{padding:10px 18px;font:600 12px 'JetBrains Mono',monospace;color:#b9b4d9;border-bottom:1px solid rgba(255,255,255,.08)}
+.card-code pre.code{padding:16px 18px;color:#e9e6ff}
+.hero-cards pre.code{font-size:12px}
+.hero-cards .card-code:first-child{width:min(100%,370px);margin-left:auto}
+.hero-note{margin:4px 0 0;font-size:15px;opacity:.92}
+.hero-note a{color:#fff;text-underline-offset:3px}
+.hero-note b{font-weight:700}
+.stats{background:var(--yellow);color:var(--ink)}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:44px;padding-bottom:44px}
+a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.stat{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+.stat i{grid-row:span 2;font-size:38px;color:var(--violet)}
+.stat b{font:700 clamp(30px,3.6vw,44px)/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.stat span{font-weight:600;font-size:15px;opacity:.8}
+.demo{background:var(--ink);color:#fff;text-align:center}
+.demo .sec-sub{margin:0 auto;color:#c9c5e4}
+.demo .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
+.demo-frame{margin:48px auto 0;max-width:860px;border-radius:16px;overflow:hidden;border:1px solid #2c2860;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.demo-frame img{display:block;width:100%;height:auto}
+.demo-hint{display:none;margin:12px 0 0;font-size:14px;color:#8e88b8}
+section{padding:120px 0}
+.sec-title{font-size:clamp(36px,5.2vw,64px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;font-weight:700}
+.sec-sub{font-size:20px;color:var(--muted);max-width:52ch;margin:0}
+.pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:60px}
+.pillar{border-radius:24px;padding:40px 38px;position:relative;overflow:hidden}
+.pillar .n{font:700 64px/1 'Space Grotesk',sans-serif;opacity:.22;position:absolute;right:28px;top:22px}
+.pillar i{font-size:34px}
+.pillar h3{font-size:28px;line-height:1.1;letter-spacing:-.025em;margin:18px 0 12px;max-width:16ch}
+.pillar p{margin:0;font-size:16.5px}
+.p0{background:var(--violet);color:#fff}.p1{background:var(--yellow);color:var(--ink)}
+.p2{background:var(--ink);color:#fff}.p3{background:var(--pink);color:#fff}
+.p0 p,.p2 p,.p3 p{opacity:.9}
+.code-sec{background:var(--navy);color:#fff}
+.code-sec .sec-sub{color:#b9b4d9}
+.code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:60px}
+.code-card{background:#1b1840;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #2c2860}
+.code-card header{position:static;padding:24px 26px 18px;border-bottom:1px solid #2c2860}
+.code-card h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.code-card header p{margin:0;color:#b9b4d9;font-size:15px}
+.code-card header p code{font:13px 'JetBrains Mono',monospace;color:var(--yellow)}
+.code-card header p.note{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(255,210,63,.08);border-left:3px solid var(--yellow);font-size:14px;color:#d8d4ee}
+.code-card .fname{font:600 11px 'JetBrains Mono',monospace;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:block}
+.code-card pre.code{padding:20px 26px;flex:1;color:#e9e6ff}
+.bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:60px}
+.bench-card{border:2px solid #ece8fb;border-radius:24px;padding:30px 32px}
+.bench-card h3{margin:0;font-size:24px;letter-spacing:-.02em}
+.bench-card .ctx{margin:4px 0 22px;font-size:15px;color:var(--muted)}
+.bar{display:grid;grid-template-columns:64px 1fr 78px;align-items:center;gap:12px;margin-top:10px;font-size:15px;font-weight:600}
+.bar .track{height:14px;border-radius:999px;background:#f1eff8;overflow:hidden}
+.bar .fill{height:100%;border-radius:999px;background:#c9c4dc;min-width:6px}
+.bar .val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar.jeka{color:var(--violet)}.bar.jeka .fill{background:var(--violet)}.bar.jeka .val{color:var(--violet);font-weight:700}
+.bench-note{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:22px;padding:24px 32px;border-radius:24px;background:var(--lilac)}
+.bench-note p{margin:0;max-width:70ch}
+.bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
+.pillar p a{color:inherit;text-underline-offset:3px}
+.vid-sec{background:var(--lilac)}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:60px}
+.video{background:#fff;border-radius:20px;padding:14px;box-shadow:0 18px 50px rgba(109,74,255,.12)}
+.video figcaption{font:700 19px 'Space Grotesk',sans-serif;padding:8px 8px 14px;letter-spacing:-.01em}
+.video figcaption a{color:var(--violet)}
+.video .frame,.video .cast{border-radius:12px;overflow:hidden}
+.techs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:56px}
+.tech{display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px solid #ece8fb;transition:all .2s}
+.tech:hover{border-color:var(--violet);transform:translateY(-3px)}
+.tech img{max-height:52px;max-width:75%}
+.final{background:linear-gradient(110deg,var(--violet),var(--pink));color:#fff;text-align:center;padding:110px 0}
+.final h2{font-size:clamp(40px,6.4vw,80px);letter-spacing:-.045em;line-height:.98;margin:0}
+.final .ctas{justify-content:center}
+footer{background:var(--ink);color:#b9b4d9;font-size:15px}
+footer h4,.footer-brand{color:#fff}
+footer a:hover{color:#fff}
+.snippet-token-key{color:#8bd5ff}.snippet-token-value{color:#ffd23f}.snippet-token-type{color:#ff8fc1}
+.snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
+.snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
+@media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.videos,.bench,.pillars{grid-template-columns:minmax(0,1fr)}
+ .hero-cards .card-code:first-child{width:auto;margin-left:0}}
+@media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
+ .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
+ .demo-frame img{width:720px;max-width:none}
+ .demo-hint{display:block}
+ .pillar{padding:30px 24px}nav{gap:14px}nav a{font-size:14px}}
+.menu-btn{display:none;appearance:none;background:none;border:0;color:#fff;font-size:30px;line-height:1;padding:6px;cursor:pointer}
+@media (max-width:520px){.btn{padding:15px 24px}
+ .menu-btn{display:block}
+ nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
+ header.open nav{display:flex}
+ nav a{padding:14px 16px;font-size:16px;opacity:1}}
+"""
+
+
+def bold():
+    facts_bold = "\n        ".join(
+        (f'<a class="stat" href="{BENCH_URL}{anchor}">' if anchor else '<div class="stat">')
+        + f'<i class="bi {ic}"></i><b>{big}</b><span>{small}</span>' + ("</a>" if anchor else "</div>")
+        for ic, big, small, anchor in FACTS)
+    pillars = "\n            ".join(
+        f'<div class="pillar p{i}"><span class="n">0{i + 1}</span><i class="bi {p["icon"]}"></i><h3>{p["title"]}</h3><p>{p["text"]}</p></div>'
+        for i, p in enumerate(PILLARS))
+    cards = "\n            ".join(f"""<article class="code-card">
+                <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p>{f'<p class="note">{s["note"]}</p>' if "note" in s else ""}</header>
+                {code(s["code"])}
+            </article>""" for s in SNIPPETS)
+
+    def bench_card(b):
+        top = max(v for _, v, _ in b["rows"])
+        bars = "".join(
+            f'<div class="bar{" jeka" if tool == "JeKa" else ""}"><span>{tool}</span>'
+            f'<span class="track"><span class="fill" style="display:block;width:{v / top * 100:.1f}%"></span></span>'
+            f'<span class="val">{label}</span></div>' for tool, v, label in b["rows"])
+        return f'<div class="bench-card"><h3>{b["title"]}</h3><p class="ctx">{b["ctx"]}</p>{bars}</div>'
+    bench = "\n            ".join(bench_card(b) for b in BENCH)
+    return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
+<header>
+    <div class="wrap">
+        <a class="brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
+        <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
+        <nav id="site-nav">
+            {nav_links()}
+        </nav>
+    </div>
+</header>
+
+<main>
+<section class="hero">
+    <div class="wrap">
+        <div>
+            <h1>{TITLE}</h1>
+            <p class="lead">{SUBTITLE}</p>
+            <div class="ctas">
+                {cta_buttons("btn btn-primary", "btn btn-outline")}
+            </div>
+        </div>
+        <div class="hero-cards">
+            <div class="card-code"><div class="fname">jeka.properties</div>{code(HERO_PROPS)}</div>
+            <div class="card-code"><div class="fname">jeka.project.deps</div>{code(HERO_DEPS)}</div>
+            <p class="hero-note">The complete build of a <a href="{BENCH_URL}#config">Spring Boot 4.2 microservice</a>:
+                <b>{BUILD_LINES["jeka"]} lines.</b> Maven needs {BUILD_LINES["maven"]}, Gradle {BUILD_LINES["gradle"]}.</p>
+        </div>
+    </div>
+</section>
+
+<div class="stats">
+    <div class="wrap">
+        {facts_bold}
+    </div>
+</div>
+
+<section class="demo" id="demo">
+    <div class="wrap">
+        <h2 class="sec-title">A real build, in real time.</h2>
+        <p class="sec-sub"><code>jeka build --clean --duration</code> on a Commons Lang benchmark project:
+            265 source files, 24,944 tests, from clean to JAR.</p>
+        <div class="demo-frame">
+            <img src="assets/screencasts/jeka.gif" width="1830" height="1208" loading="lazy"
+                 alt="Terminal recording of jeka build --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 11 seconds.">
+        </div>
+        <p class="demo-hint">Swipe to see the full output &rarr;</p>
+    </div>
+</section>
+
+<section id="why">
+    <div class="wrap">
+        <h2 class="sec-title">Why JeKa</h2>
+        <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
+        <div class="pillars">
+            {pillars}
+        </div>
+    </div>
+</section>
+
+<section class="code-sec" id="code">
+    <div class="wrap">
+        <h2 class="sec-title">Show me the code.</h2>
+        <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
+        <div class="code-grid">
+            {cards}
+        </div>
+    </div>
+</section>
+
+<section id="benchmark">
+    <div class="wrap">
+        <h2 class="sec-title">Measured, not claimed.</h2>
+        <p class="sec-sub">An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa and Gradle. Shorter bars are better.</p>
+        <div class="bench">
+            {bench}
+        </div>
+        <div class="bench-note">
+            <p><b>No tool wins everywhere.</b> With its daemon warm, Gradle is fastest on short local actions and in the edit-and-test loop. JeKa leads whenever nothing is warm yet, and on Docker images.</p>
+            <a href="{BENCH_URL}">Read the full report &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<section class="vid-sec" id="seeinaction">
+    <div class="wrap">
+        <h2 class="sec-title">See it in action</h2>
+        <p class="sec-sub">From one-file scripts to cloud-native Spring Boot apps.</p>
+        <div class="videos">
+            {videos()}
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <h2 class="sec-title">Plays well with your stack</h2>
+        <div class="techs">
+            {techs()}
+        </div>
+    </div>
+</section>
+
+<section class="final">
+    <div class="wrap">
+        <h2>Try JeKa on your next build.</h2>
+        <div class="ctas">
+            {cta_buttons("btn btn-primary", "btn btn-outline")}
+        </div>
+    </div>
+</section>
+</main>
+
+{footer("")}
+{SMOOTH}
+{MENU_JS}
+</body>
+</html>
+"""
+
+
+write("landing-bold.html", bold())

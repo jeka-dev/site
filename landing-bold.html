@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>JeKa : The build tool that speaks Java (bold)</title>
+    <meta name="description" content="JeKa, the build tool that speaks Java. Drop XML and DSLs: configure with properties, customize with Java.">
+    <meta property="og:image" content="https://jeka.dev/img/site-screenshot.png">
+    <link rel="shortcut icon" href="img/plain-logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="css/icon.min.css">
+    <style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:hidden}
+img{max-width:100%}
+a{color:inherit}
+.wrap{max-width:var(--maxw,1120px);margin:0 auto;padding:0 24px}
+pre.code{margin:0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;tab-size:4}
+pre.code code{font-family:inherit;white-space:pre}
+.frame{position:relative;aspect-ratio:16/9;width:100%}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cast{width:100%;overflow:hidden}
+.cast iframe{width:100%!important;max-width:100%}
+figure{margin:0}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:32px;padding-top:56px;padding-bottom:32px}
+.footer-grid h4{margin:0 0 12px;font-size:15px}
+.footer-grid a{display:block;text-decoration:none;margin-bottom:8px}
+.footer-grid .social a{display:inline-block;margin-right:12px;font-size:18px;vertical-align:middle}
+.footer-grid .ow2{width:63px;vertical-align:middle}
+.footer-brand{font-weight:700;font-size:22px;display:flex!important;align-items:center;gap:8px}
+.footer-brand img{width:36px}
+.copyright{padding-top:20px;padding-bottom:28px;font-size:13px;text-align:center}
+.copyright a{display:inline}
+.pillar code{font:.9em 'JetBrains Mono',monospace;padding:1px 6px;border-radius:5px;background:rgba(127,127,127,.16);white-space:nowrap}
+@media (max-width:860px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.wrap{padding:0 16px}.footer-grid{grid-template-columns:1fr}}
+
+:root{--ink:#0d0b1f;--paper:#ffffff;--lilac:#f3efff;--violet:#6d4aff;--pink:#ff4f8b;--coral:#ff6472;--yellow:#ffd23f;
+ --navy:#12102b;--muted:#5d5a72;--maxw:1200px}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif}
+header{position:absolute;top:0;left:0;right:0;z-index:10}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:80px;color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px 'Space Grotesk',sans-serif;text-decoration:none}
+.brand img{width:34px}
+nav{display:flex;gap:26px}
+nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
+nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.hero{background:linear-gradient(125deg,#4b2bd6 0%,var(--violet) 35%,#c044d6 70%,var(--coral) 100%);color:#fff;padding:170px 0 120px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-180px;top:-120px;width:620px;height:620px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center}
+h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margin:26px 0 24px;font-weight:700}
+.lead{font-size:clamp(19px,2.2vw,24px);margin:0;opacity:.95;font-weight:500}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:17px 30px;border-radius:999px;font:700 16px 'Inter',sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:#fff;color:var(--violet);box-shadow:0 12px 30px rgba(13,11,31,.25)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-outline{border:2px solid rgba(255,255,255,.7);color:#fff}
+.hero-cards{display:flex;flex-direction:column;gap:14px}
+.card-code{background:rgba(13,11,31,.82);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(13,11,31,.35)}
+.card-code .fname{padding:10px 18px;font:600 12px 'JetBrains Mono',monospace;color:#b9b4d9;border-bottom:1px solid rgba(255,255,255,.08)}
+.card-code pre.code{padding:16px 18px;color:#e9e6ff}
+.hero-cards pre.code{font-size:12px}
+.hero-cards .card-code:first-child{width:min(100%,370px);margin-left:auto}
+.hero-note{margin:4px 0 0;font-size:15px;opacity:.92}
+.hero-note a{color:#fff;text-underline-offset:3px}
+.hero-note b{font-weight:700}
+.stats{background:var(--yellow);color:var(--ink)}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:44px;padding-bottom:44px}
+a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.stat{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+.stat i{grid-row:span 2;font-size:38px;color:var(--violet)}
+.stat b{font:700 clamp(30px,3.6vw,44px)/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.stat span{font-weight:600;font-size:15px;opacity:.8}
+.demo{background:var(--ink);color:#fff;text-align:center}
+.demo .sec-sub{margin:0 auto;color:#c9c5e4}
+.demo .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
+.demo-frame{margin:48px auto 0;max-width:860px;border-radius:16px;overflow:hidden;border:1px solid #2c2860;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.demo-frame img{display:block;width:100%;height:auto}
+.demo-hint{display:none;margin:12px 0 0;font-size:14px;color:#8e88b8}
+section{padding:120px 0}
+.sec-title{font-size:clamp(36px,5.2vw,64px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;font-weight:700}
+.sec-sub{font-size:20px;color:var(--muted);max-width:52ch;margin:0}
+.pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:60px}
+.pillar{border-radius:24px;padding:40px 38px;position:relative;overflow:hidden}
+.pillar .n{font:700 64px/1 'Space Grotesk',sans-serif;opacity:.22;position:absolute;right:28px;top:22px}
+.pillar i{font-size:34px}
+.pillar h3{font-size:28px;line-height:1.1;letter-spacing:-.025em;margin:18px 0 12px;max-width:16ch}
+.pillar p{margin:0;font-size:16.5px}
+.p0{background:var(--violet);color:#fff}.p1{background:var(--yellow);color:var(--ink)}
+.p2{background:var(--ink);color:#fff}.p3{background:var(--pink);color:#fff}
+.p0 p,.p2 p,.p3 p{opacity:.9}
+.code-sec{background:var(--navy);color:#fff}
+.code-sec .sec-sub{color:#b9b4d9}
+.code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:60px}
+.code-card{background:#1b1840;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #2c2860}
+.code-card header{position:static;padding:24px 26px 18px;border-bottom:1px solid #2c2860}
+.code-card h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.code-card header p{margin:0;color:#b9b4d9;font-size:15px}
+.code-card header p code{font:13px 'JetBrains Mono',monospace;color:var(--yellow)}
+.code-card header p.note{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(255,210,63,.08);border-left:3px solid var(--yellow);font-size:14px;color:#d8d4ee}
+.code-card .fname{font:600 11px 'JetBrains Mono',monospace;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:block}
+.code-card pre.code{padding:20px 26px;flex:1;color:#e9e6ff}
+.bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:60px}
+.bench-card{border:2px solid #ece8fb;border-radius:24px;padding:30px 32px}
+.bench-card h3{margin:0;font-size:24px;letter-spacing:-.02em}
+.bench-card .ctx{margin:4px 0 22px;font-size:15px;color:var(--muted)}
+.bar{display:grid;grid-template-columns:64px 1fr 78px;align-items:center;gap:12px;margin-top:10px;font-size:15px;font-weight:600}
+.bar .track{height:14px;border-radius:999px;background:#f1eff8;overflow:hidden}
+.bar .fill{height:100%;border-radius:999px;background:#c9c4dc;min-width:6px}
+.bar .val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar.jeka{color:var(--violet)}.bar.jeka .fill{background:var(--violet)}.bar.jeka .val{color:var(--violet);font-weight:700}
+.bench-note{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:22px;padding:24px 32px;border-radius:24px;background:var(--lilac)}
+.bench-note p{margin:0;max-width:70ch}
+.bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
+.pillar p a{color:inherit;text-underline-offset:3px}
+.vid-sec{background:var(--lilac)}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:60px}
+.video{background:#fff;border-radius:20px;padding:14px;box-shadow:0 18px 50px rgba(109,74,255,.12)}
+.video figcaption{font:700 19px 'Space Grotesk',sans-serif;padding:8px 8px 14px;letter-spacing:-.01em}
+.video figcaption a{color:var(--violet)}
+.video .frame,.video .cast{border-radius:12px;overflow:hidden}
+.techs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:56px}
+.tech{display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px solid #ece8fb;transition:all .2s}
+.tech:hover{border-color:var(--violet);transform:translateY(-3px)}
+.tech img{max-height:52px;max-width:75%}
+.final{background:linear-gradient(110deg,var(--violet),var(--pink));color:#fff;text-align:center;padding:110px 0}
+.final h2{font-size:clamp(40px,6.4vw,80px);letter-spacing:-.045em;line-height:.98;margin:0}
+.final .ctas{justify-content:center}
+footer{background:var(--ink);color:#b9b4d9;font-size:15px}
+footer h4,.footer-brand{color:#fff}
+footer a:hover{color:#fff}
+.snippet-token-key{color:#8bd5ff}.snippet-token-value{color:#ffd23f}.snippet-token-type{color:#ff8fc1}
+.snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
+.snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
+@media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.videos,.bench,.pillars{grid-template-columns:minmax(0,1fr)}
+ .hero-cards .card-code:first-child{width:auto;margin-left:0}}
+@media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
+ .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
+ .demo-frame img{width:720px;max-width:none}
+ .demo-hint{display:block}
+ .pillar{padding:30px 24px}nav{gap:14px}nav a{font-size:14px}}
+.menu-btn{display:none;appearance:none;background:none;border:0;color:#fff;font-size:30px;line-height:1;padding:6px;cursor:pointer}
+@media (max-width:520px){.btn{padding:15px 24px}
+ .menu-btn{display:block}
+ nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
+ header.open nav{display:flex}
+ nav a{padding:14px 16px;font-size:16px;opacity:1}}
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <a class="brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
+        <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
+        <nav id="site-nav">
+            <a class="" href="https://github.com/jeka-dev/jeka" target="_blank" rel="noopener">Github</a>
+            <a class="" href="#seeinaction">Videos</a>
+            <a class="" href="https://jeka-dev.github.io/jeka/examples/" target="_blank" rel="noopener">Examples</a>
+            <a class="" href="https://jeka-dev.github.io/jeka" target="_blank" rel="noopener">Documentation</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+<section class="hero">
+    <div class="wrap">
+        <div>
+            <h1>The build tool that speaks Java</h1>
+            <p class="lead">Configure with properties. Customize with Java.</p>
+            <div class="ctas">
+                <a class="btn btn-primary" href="https://jeka-dev.github.io/jeka/quick-start" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Quick Start</a>
+            <a class="btn btn-outline" href="#seeinaction"><i class="bi bi-youtube"></i> Watch Video</a>
+            </div>
+        </div>
+        <div class="hero-cards">
+            <div class="card-code"><div class="fname">jeka.properties</div><pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.75</span>
+<span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
+
+<span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin</span>
+<span class="snippet-token-key">@springboot</span>=<span class="snippet-token-value">on</span></code></pre></div>
+            <div class="card-code"><div class="fname">jeka.project.deps</div><pre class="code"><code><span class="snippet-token-section">[version]</span>
+org.springframework.boot:spring-boot-dependencies:<span class="snippet-token-version">4.2.0@pom</span>
+
+<span class="snippet-token-section">[compile]</span>
+org.springframework.boot:spring-boot-starter-webmvc
+org.springframework.boot:spring-boot-starter-graphql
+org.springdoc:springdoc-openapi-starter-webmvc-ui:<span class="snippet-token-version">3.2.1</span>
+
+<span class="snippet-token-section">[test]</span>
+org.springframework.boot:spring-boot-starter-test</code></pre></div>
+            <p class="hero-note">The complete build of a <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#config">Spring Boot 4.2 microservice</a>:
+                <b>12 lines.</b> Maven needs 51, Gradle 35.</p>
+        </div>
+    </div>
+</section>
+
+<div class="stats">
+    <div class="wrap">
+        <div class="stat"><i class="bi bi-feather"></i><b>&lt; 2 MB</b><span>single zero-dependency JAR</span></div>
+        <a class="stat" href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent"><i class="bi bi-stopwatch"></i><b>8.9 s</b><span>first test run in a fresh container (Maven 12.6 s, Gradle 20.8 s)</span></a>
+        <a class="stat" href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#sizes"><i class="bi bi-box-seam"></i><b>45% smaller</b><span>JVM Docker images than Maven and Gradle</span></a>
+    </div>
+</div>
+
+<section class="demo" id="demo">
+    <div class="wrap">
+        <h2 class="sec-title">A real build, in real time.</h2>
+        <p class="sec-sub"><code>jeka build --clean --duration</code> on a Commons Lang benchmark project:
+            265 source files, 24,944 tests, from clean to JAR.</p>
+        <div class="demo-frame">
+            <img src="assets/screencasts/jeka.gif" width="1830" height="1208" loading="lazy"
+                 alt="Terminal recording of jeka build --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 11 seconds.">
+        </div>
+        <p class="demo-hint">Swipe to see the full output &rarr;</p>
+    </div>
+</section>
+
+<section id="why">
+    <div class="wrap">
+        <h2 class="sec-title">Why JeKa</h2>
+        <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
+        <div class="pillars">
+            <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Properties first, Java when you need it</h3><p>Start with zero configuration and tune standard needs in a properties file. When no plugin does what you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent write it: no plugin project to set up, nothing to publish.</p></div>
+            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for fresh machines</h3><p>JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from <code>jeka --help</code> and read little: about 660 tokens of output per session in the <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>, against 1.3k with Gradle and 143k with Maven.</p></div>
+            <div class="pillar p2"><span class="n">03</span><i class="bi bi-git"></i><h3>Ship from source, no binaries</h3><p>Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> clones and builds it on the first run, with the JDK it needs, then reuses the build. <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable, and <code>app: update</code> keeps it current: a package manager for source code.</p></div>
+            <div class="pillar p3"><span class="n">04</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="code-sec" id="code">
+    <div class="wrap">
+        <h2 class="sec-title">Show me the code.</h2>
+        <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
+        <div class="code-grid">
+            <article class="code-card">
+                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Configure everything using properties.<br/> Define Java version, import external plugins and configure them with a concise syntax.</p><p class="note">Keys starting with <code>@</code> configure a KBean, JeKa's plugin unit: <code>@jacoco.htmlReport=false</code> sets the <code>htmlReport</code> field of the <code>jacoco</code> KBean.</p></header>
+                <pre class="code"><code><span class="snippet-token-comment"># force the use of a specific JeKa and Java version</span>
+<span class="snippet-token-comment"># versions are installed on-the-fly if missing</span>
+<span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.75</span>
+<span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
+
+<span class="snippet-token-comment"># import plugins or libs by mentioning their coordinates</span>
+<span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin dev.jeka:jacoco-plugin</span>
+
+<span class="snippet-token-comment"># activate plugin's KBeans</span>
+<span class="snippet-token-key">@springboot</span>=<span class="snippet-token-value">on</span>
+<span class="snippet-token-key">@jacoco</span>=<span class="snippet-token-value">on</span>
+
+<span class="snippet-token-comment"># configure the different aspects of the build</span>
+<span class="snippet-token-key">@project.gitVersioning.enable</span>=<span class="snippet-token-value">true</span>
+
+<span class="snippet-token-key">@jacoco.htmlReport</span>=<span class="snippet-token-value">false</span>
+
+<span class="snippet-token-key">@docker.jvmBaseImage</span>=<span class="snippet-token-value">amazoncorretto:25.0.2</span>
+<span class="snippet-token-key">@docker.jvmAgents.0.coordinate</span>=<span class="snippet-token-value">io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0</span>
+<span class="snippet-token-key">@docker.jvmAgents.0.optionLine</span>=<span class="snippet-token-value">-Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp</span></code></pre>
+            </article>
+            <article class="code-card">
+                <header><span class="fname">jeka.project.deps</span><h3>Dependencies Declaration</h3><p>Declare dependencies in a specific place for better clarity <br/>and separation of concerns.</p><p class="note"><code>[version]</code> pins versions: <code>*</code> covers a whole group and <code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a transitive dependency.</p></header>
+                <pre class="code"><code><span class="snippet-token-version">[version]</span>
+org.springframework.boot:spring-boot-dependencies:<span class="snippet-token-version">4.0.5@pom</span>
+org.projectlombok:*:<span class="snippet-token-version">1.18.44</span>
+
+<span class="snippet-token-section">[compile]</span>
+org.springframework.boot:spring-boot-starter-webmvc
+org.springframework.boot:spring-boot-starter-data-jpa
+com.google.guava:guava:<span class="snippet-token-version">33.5.0-jre</span>
+  <span class="snippet-token-type" style="color:#cc7249;">!</span>com.google.errorprone:error_prone_annotations
+
+<span class="snippet-token-section">[compile-only]</span>
+org.projectlombok:lombok
+
+<span class="snippet-token-section">[runtime]</span>
+org.postgresql:postgresql
+
+<span class="snippet-token-section">[test]</span>
+org.springframework.boot:spring-boot-starter-webmvc-test
+
+<span class="snippet-token-section">[processor]</span>
+org.projectlombok:lombok</code></pre>
+            </article>
+            <article class="code-card">
+                <header><span class="fname">jeka-src/Custom.java</span><h3>Programmatic Configuration</h3><p>Fill the gaps of existing plugins with plain Java, right in your repo. <br/>Call any 3rd-party library from your build code.</p></header>
+                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.guava:guava:33.5.0-jre"</span>)
+<span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.13.2"</span>)
+<span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
+    
+    <span class="snippet-token-annotation">@JkPostInit</span>
+    <span class="snippet-token-type">private void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
+        JkProject project = projectKBean.project;
+        project.compilation.postCompileActions
+            .<span class="snippet-token-method">append</span>(<span class="snippet-token-string">"import-resources"</span>, () -> <span class="snippet-token-method">importResources</span>(project));
+    }
+    
+    <span class="snippet-token-type">private void</span> <span class="snippet-token-method">importResources</span>(JkProject project) {
+        Path zip = JkPathFile.<span class="snippet-token-method">of</span>(this.<span class="snippet-token-method">getOutputDir</span>().<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"res.zip"</span>))
+            .<span class="snippet-token-method">fetchContentFrom</span>(<span class="snippet-token-string">"https://myhost/myres.zip"</span>)
+            .<span class="snippet-token-method">get</span>();
+        JkZipTree.<span class="snippet-token-method">of</span>(zip).<span class="snippet-token-method">copyTo</span>(
+            project.compilation.layout.<span class="snippet-token-method">resolveClassDir</span>());
+    }
+
+}</code></pre>
+            </article>
+            <article class="code-card">
+                <header><span class="fname">jeka-src/Task.java</span><h3>Custom Tasks</h3><p>Write tasks using pure Java methods. <br/>Invoke directly from command-line <code>jeka task: deployFtp</code> without compiling.</p></header>
+                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"commons-net:commons-net:3.11.1"</span>)
+<span class="snippet-token-type">class</span> Task <span class="snippet-token-type">extends</span> KBean {
+
+    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"FTP_PWD"</span>)
+    <span class="snippet-token-type">public</span> String ftpPassword;
+
+    <span class="snippet-token-annotation">@JkInject</span>
+    <span class="snippet-token-type">private</span> ProjectKBean projectKBean;
+
+    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Deploy Spring-Boot application on remote server"</span>)
+    <span class="snippet-token-type">public void</span> <span class="snippet-token-method">deployFtp</span>() <span class="snippet-token-type">throws</span> IOException {
+        Path jar = projectKBean.project.artifactLocator.<span class="snippet-token-method">getMainArtifactPath</span>();
+        FTPClient ftp = <span class="snippet-token-type">new</span> FTPClient();
+        ftp.<span class="snippet-token-method">connect</span>(<span class="snippet-token-string">"my.ftp.server"</span>, <span class="snippet-token-string">21</span>);
+        ftp.<span class="snippet-token-method">login</span>(<span class="snippet-token-string">"myUser"</span>, ftpPassword);
+        <span class="snippet-token-type">try</span> (InputStream input = Files.<span class="snippet-token-method">newInputStream</span>(jar)) {
+            ftp.<span class="snippet-token-method">storeFile</span>(<span class="snippet-token-string">"/usr/local/myapp/app.jar"</span>, input);
+        }
+        ftp.<span class="snippet-token-method">logout</span>();
+        ftp.<span class="snippet-token-method">disconnect</span>();
+    }
+}</code></pre>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="benchmark">
+    <div class="wrap">
+        <h2 class="sec-title">Measured, not claimed.</h2>
+        <p class="sec-sub">An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa and Gradle. Shorter bars are better.</p>
+        <div class="bench">
+            <div class="bench-card"><h3>Cold start</h3><p class="ctx">First test run in a fresh container, as an AI agent starts</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:60.6%"></span></span><span class="val">12.6 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:42.8%"></span></span><span class="val">8.9 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">20.8 s</span></div></div>
+            <div class="bench-card"><h3>JVM Docker image</h3><p class="ctx">GitHub Actions, no cache, median of 3 runners</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:93.4%"></span></span><span class="val">71 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:26.3%"></span></span><span class="val">20 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">76 s</span></div></div>
+            <div class="bench-card"><h3>Docker image size</h3><p class="ctx">JVM image of the same application</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">676 MB</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:55.5%"></span></span><span class="val">375 MB</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">676 MB</span></div></div>
+            <div class="bench-card"><h3>Output read by an agent</h3><p class="ctx">Build output of a whole 5-step session, in tokens</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">≈ 143k</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:0.5%"></span></span><span class="val">≈ 663</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:0.9%"></span></span><span class="val">≈ 1.3k</span></div></div>
+        </div>
+        <div class="bench-note">
+            <p><b>No tool wins everywhere.</b> With its daemon warm, Gradle is fastest on short local actions and in the edit-and-test loop. JeKa leads whenever nothing is warm yet, and on Docker images.</p>
+            <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/">Read the full report &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<section class="vid-sec" id="seeinaction">
+    <div class="wrap">
+        <h2 class="sec-title">See it in action</h2>
+        <p class="sec-sub">From one-file scripts to cloud-native Spring Boot apps.</p>
+        <div class="videos">
+            <figure class="video">
+                <figcaption>Write Robust Scripts in Java</figcaption>
+                <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/r-PUX6amBrw?controls=1&amp;vq=hd1080"
+                    title="Write Robust Scripts in Java" frameborder="0" loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+            </figure>
+            <figure class="video">
+                <figcaption>Build Cloud-Native Spring-Boot Applications</figcaption>
+                <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/yfmaAwAjJ2w?controls=1&amp;vq=hd1080"
+                    title="Build Cloud-Native Spring-Boot Applications" frameborder="0" loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+            </figure>
+            <figure class="video">
+                <figcaption>Discover JeKa in Terminal</figcaption>
+                <div class="cast"><script async id="asciicast-6hW6WraVVM1QEVXQYwtP1rpE6" src="https://asciinema.org/a/6hW6WraVVM1QEVXQYwtP1rpE6.js"></script></div>
+            </figure>
+            <figure class="video">
+                <figcaption>Run Applications Directly from Remote <a href="https://github.com/jeka-dev/demo-cowsay">Git repo</a></figcaption>
+                <div class="cast"><script async id="asciicast-CxvamfPUaCNV7aq3Ll9XBxmza" src="https://asciinema.org/a/CxvamfPUaCNV7aq3Ll9XBxmza.js"></script></div>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <h2 class="sec-title">Plays well with your stack</h2>
+        <div class="techs">
+            <a class="tech" href="https://maven.apache.org/" target="_blank" rel="noopener" title="Maven"><img src="img/3rdParty/maven.png" alt="Maven"></a>
+            <a class="tech" href="https://git-scm.com/" target="_blank" rel="noopener" title="Git"><img src="img/3rdParty/git.png" alt="Git"></a>
+            <a class="tech" href="https://www.sonatype.com/products/sonatype-nexus-repository" target="_blank" rel="noopener" title="Nexus"><img src="img/3rdParty/nexus.png" alt="Nexus"></a>
+            <a class="tech" href="https://kotlinlang.org/" target="_blank" rel="noopener" title="Kotlin"><img src="img/3rdParty/kotlin.png" alt="Kotlin"></a>
+            <a class="tech" href="https://spring.io/projects/spring-boot#overview" target="_blank" rel="noopener" title="Spring Boot"><img src="img/3rdParty/spring-boot-logo-300x158.png" alt="Spring Boot"></a>
+            <a class="tech" href="https://www.docker.com/" target="_blank" rel="noopener" title="Docker"><img src="img/3rdParty/docker.png" alt="Docker"></a>
+            <a class="tech" href="https://www.graalvm.org/" target="_blank" rel="noopener" title="GraalVM"><img src="img/3rdParty/graal.png" alt="GraalVM"></a>
+            <a class="tech" href="https://nodejs.org/en" target="_blank" rel="noopener" title="Node.js"><img src="img/3rdParty/node.png" alt="Node.js"></a>
+            <a class="tech" href="https://openai.com/" target="_blank" rel="noopener" title="OpenAI"><img src="img/3rdParty/open.png" alt="OpenAI"></a>
+            <a class="tech" href="https://www.sonarsource.com/products/sonarqube/" target="_blank" rel="noopener" title="SonarQube"><img src="img/3rdParty/sonar.png" alt="SonarQube"></a>
+            <a class="tech" href="https://protobuf.dev/" target="_blank" rel="noopener" title="Protobuf"><img src="img/3rdParty/protobuf.png" alt="Protobuf"></a>
+        </div>
+    </div>
+</section>
+
+<section class="final">
+    <div class="wrap">
+        <h2>Try JeKa on your next build.</h2>
+        <div class="ctas">
+            <a class="btn btn-primary" href="https://jeka-dev.github.io/jeka/quick-start" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Quick Start</a>
+            <a class="btn btn-outline" href="#seeinaction"><i class="bi bi-youtube"></i> Watch Video</a>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer class="">
+    <div class="wrap footer-grid">
+        <div>
+            <a class="footer-brand" href="#"><img src="img/Icon_app.png" alt=""> Jeka.dev</a>
+            <p><img alt="Maven Central" src="https://img.shields.io/maven-central/v/dev.jeka/jeka-core.svg?label=Latest+Version&amp;color=34D058"></p>
+            <p class="social">
+                <a href="mailto:support@jeka.dev" aria-label="Email"><i class="bi bi-envelope"></i></a>
+                <a href="https://github.com/jeka-dev/jeka" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                <a href="https://twitter.com/JekaBuildTool" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://www.youtube.com/channel/UCatTnHVkq0UVGdbvDVtsm1w" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                <a href="https://projects.ow2.org/view/jeka" target="_blank" rel="noopener"><img class="ow2" src="img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg" alt="OW2"></a>
+            </p>
+        </div>
+        <div>
+            <h4>Links</h4>
+            <a href="https://github.com/jeka-dev/jeka">Github</a>
+            <a href="https://www.youtube.com/@JeKaBuildTool">Videos</a>
+            <a href="https://jeka-dev.github.io/jeka">Documentation</a>
+            <a href="https://jeka-dev.github.io/jeka/examples/">Examples</a>
+        </div>
+        <div>
+            <h4>Need help?</h4>
+            <a href="https://github.com/jeka-dev/jeka/issues">Github Issues</a>
+            <a href="https://github.com/orgs/jeka-dev/discussions">Github Discussion</a>
+            <a href="https://jeka-dev.github.io/jeka/faq/">FAQ's</a>
+        </div>
+        <div>
+            <h4>Contributing to JeKa</h4>
+            <p>Fixing bugs, suggesting features, or improving documentation, your input is invaluable.</p>
+            <a href="https://github.com/jeka-dev/jeka/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener"><img src="img/mascot.png" width="40" alt=""> Collaborate Now <i class="bi bi-chevron-right"></i></a>
+        </div>
+    </div>
+    <div class="wrap copyright">Copyright © <b>JeKa</b>. All rights reserved. Icons by <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>.</div>
+</footer>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+        var id = a.getAttribute('href');
+        if (id.length < 2) return;
+        var t = document.querySelector(id);
+        if (t) { e.preventDefault(); t.scrollIntoView({behavior: 'smooth'}); }
+    });
+});
+</script>
+<script>
+(function () {
+    var header = document.querySelector('body > header');
+    var btn = header.querySelector('.menu-btn');
+    var icon = btn.querySelector('i');
+    function setOpen(open) {
+        header.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open);
+        icon.className = open ? 'bi bi-x-lg' : 'bi bi-list';
+    }
+    btn.addEventListener('click', function () { setOpen(!header.classList.contains('open')); });
+    header.querySelectorAll('nav a').forEach(function (a) {
+        a.addEventListener('click', function () { setOpen(false); });
+    });
+})();
+</script>
+</body>
+</html>

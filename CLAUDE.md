@@ -20,5 +20,21 @@ To preview locally, serve the repo root with any static server, for example `pyt
 - `license-free.txt` and `license-premium.txt` are served as public license texts.
 - `_layouts/redirect.html` is a Jekyll layout for meta-refresh redirects (`page.redirect_to`).
 - `old-site/` is the previous version of the site, kept for archive and reference. It isn't linked from the current page.
-- `assets/screencasts/` holds the source material (scenarios, `.cast` files, videos, Keynote files) for the demos embedded from asciinema.org. Its `README.MD` lists the recording tools.
+- `assets/screencasts/` holds the source material (scenarios, `.cast` files, videos, Keynote files) for the demos embedded from asciinema.org. Its `README.MD` lists the recording tools. `jeka.gif` there is the terminal recording shown on `landing-bold.html`.
+- `landing-bold.html` is a redesign candidate for the landing page. It is **generated**: edit `tools/gen_landing.py` and run `python3 tools/gen_landing.py .` from the repo root, never edit the HTML by hand. In the script:
+  - the four code examples of the "Show me the code" section are copied verbatim from the snippet grid of `index.html`, so changing them there flows into the next generation. `SYNTAX_NOTES` adds explanations under two of them, keyed by snippet title; an assert fails if a title changes.
+  - the hero's build files (`BENCH_PROPS`, `BENCH_DEPS`) are the benchmark's Spring Boot app, not the `index.html` examples. An assert checks their line count against the Maven and Gradle figures in `BUILD_LINES`.
+  - the yellow band (`FACTS`) and the benchmark section (`BENCH`) quote the published benchmark; keep them consistent with each other.
+  - the "A real build, in real time" section embeds `assets/screencasts/jeka.gif` with its pixel size in the `<img>` tag; update `width`/`height` if the GIF changes.
+
+  The page is standalone: it uses `css/icon.min.css` for icons and files from `img/` and `assets/`, but none of the template CSS or JS. Under 520px wide, the nav collapses behind a menu button.
 - `README.md` lists background-image generators used for the SVG backgrounds in `img/` (bgjar.com, svgbackgrounds.com).
+
+## Landing page messaging
+
+- Core positioning: "The build tool that speaks Java", "Drop XML and DSLs", "Configure with properties. Customize with Java."
+- Speed and size claims must quote the published benchmark (https://jeka-dev.github.io/benchmark-jeka-maven-gradle/), with the context each figure was measured in, and keep its caveat nearby: no tool wins everywhere, and a warm Gradle daemon is fastest on short local actions and in the edit-and-test loop. No unqualified "fast" or "faster than…". In `landing-bold.html` the figures live in `BENCH` in `tools/gen_landing.py`; update them with each new benchmark campaign.
+- Make no social-proof claims (users, teams, adoption) that the page can't back with evidence.
+- Claims about AI agents rest on two facts: `jeka --help` documents every use case, and the benchmark's token counts for an agent session. Don't claim that an agent can migrate a Maven or Gradle build until it has been tested on real projects.
+- To preview, serve the repo root (`python3 -m http.server 8000`). Opening the files directly breaks the YouTube embeds. To check the phone layout with headless Chrome, which can't render narrower than about 500px, screenshot a wrapper page holding the landing page in a 390px-wide `<iframe>`.
+- For a critical review of the page, use the `landing-skeptic` agent (`.claude/agents/landing-skeptic.md`).
