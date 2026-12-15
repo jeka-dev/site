@@ -95,8 +95,8 @@ PILLARS = [
     dict(icon="bi-robot", title="Made for fresh machines",
          text="JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a "
               "container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from "
-              "<code>jeka --help</code> and read little: about 660 tokens of output per session in the "
-              f'<a href="{BENCH_URL}#agent">benchmark</a>, against 1.3k with Gradle and 143k with Maven.',
+              "<code>jeka --help</code> and read little: about 2.3k tokens of build output over a typical test loop in "
+              f'the <a href="{BENCH_URL}#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven.',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-git", title="Ship from source, no binaries",
          text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
@@ -113,21 +113,23 @@ PILLARS = [
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
 # They must not repeat the pillars, and benchmark figures must match BENCH below.
-FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR", None),
-         ("bi-stopwatch", "8.9 s", "first test run in a fresh container (Maven 12.6 s, Gradle 20.8 s)", "#agent"),
-         ("bi-box-seam", "45% smaller", "JVM Docker images than Maven and Gradle", "#sizes")]
+FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR, no daemon", None),
+         ("bi-stopwatch", "11.0 s", "first test run in a fresh sandbox (Maven 14.9 s, Mill 19.7 s, Gradle 27.7 s)", "#agent"),
+         ("bi-box-seam", "15 s", "JVM Docker image on a fresh CI runner (Mill 33 s, Maven 53 s, Gradle 60 s)", "#ci")]
 
-# Figures from the published benchmark (campaign of 1 December 2026). Only quote its own numbers, and keep
-# the "no tool wins everywhere" caveat next to them. Values are (tool, number used for the bar, label).
+# Figures from the published benchmark (campaign of 14 December 2026, JeKa 0.11.81). Only quote its own numbers,
+# and keep the "no tool wins everywhere" caveat next to them. Gradle and Mill run with their daemon, as in the
+# report. Values are (tool, number used for the bar, label). The report no longer compares the size Docker reports
+# (its unpacked sizes give JeKa's JVM image 24 % smaller), so the page doesn't quote image sizes.
 BENCH = [
-    dict(title="Cold start", ctx="First test run in a fresh container, as an AI agent starts",
-         rows=[("Maven", 12.6, "12.6 s"), ("JeKa", 8.9, "8.9 s"), ("Gradle", 20.8, "20.8 s")]),
-    dict(title="JVM Docker image", ctx="GitHub Actions, no cache, median of 3 runners",
-         rows=[("Maven", 71, "71 s"), ("JeKa", 20, "20 s"), ("Gradle", 76, "76 s")]),
-    dict(title="Docker image size", ctx="JVM image of the same application",
-         rows=[("Maven", 676, "676 MB"), ("JeKa", 375, "375 MB"), ("Gradle", 676, "676 MB")]),
-    dict(title="Output read by an agent", ctx="Build output of a whole 5-step session, in tokens",
-         rows=[("Maven", 143000, "≈ 143k"), ("JeKa", 663, "≈ 663"), ("Gradle", 1300, "≈ 1.3k")]),
+    dict(title="Cold start", ctx="First test run in a fresh sandbox, as an AI agent starts",
+         rows=[("Maven", 14.9, "14.9 s"), ("JeKa", 11.0, "11.0 s"), ("Gradle", 27.7, "27.7 s"), ("Mill", 19.7, "19.7 s")]),
+    dict(title="JVM Docker image", ctx="GitHub Actions, no cache, median of 3 jobs",
+         rows=[("Maven", 53, "53 s"), ("JeKa", 15, "15 s"), ("Gradle", 60, "60 s"), ("Mill", 33, "33 s")]),
+    dict(title="JAR build, warm", ctx="Workstation, caches and daemons warm",
+         rows=[("Maven", 5.4, "5.4 s"), ("JeKa", 4.3, "4.3 s"), ("Gradle", 4.0, "4.0 s"), ("Mill", 7.1, "7.1 s")]),
+    dict(title="Output read by an agent", ctx="Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs",
+         rows=[("Maven", 253000, "≈ 253k"), ("JeKa", 2300, "≈ 2.3k"), ("Gradle", 4200, "≈ 4.2k"), ("Mill", 601000, "≈ 601k")]),
 ]
 
 YOUTUBE = [("Write Robust Scripts in Java", "r-PUX6amBrw"),
@@ -521,13 +523,13 @@ def bold():
 
 <section id="benchmark">
     <div class="wrap">
-        <h2 class="sec-title">Measured, not claimed.</h2>
-        <p class="sec-sub">An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa and Gradle. Shorter bars are better.</p>
+        <h2 class="sec-title">Fast from the first command.</h2>
+        <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Gradle and Mill keep their daemon running. Shorter bars are better.</p>
         <div class="bench">
             {bench}
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> With its daemon warm, Gradle is fastest on short local actions and in the edit-and-test loop. JeKa leads whenever nothing is warm yet, and on Docker images.</p>
+            <p><b>No tool wins everywhere.</b> Once warm, Gradle is fastest to compile, build the JAR and rerun tests after an edit, and Mill answers fastest on the shortest commands: both keep a daemon in memory. JeKa runs without one, and leads whenever nothing is warm yet: a new CI runner, a new sandbox. Over an agent's session, Gradle catches up after about nineteen edit-and-test cycles.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
         </div>
     </div>
