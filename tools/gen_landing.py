@@ -424,7 +424,8 @@ footer a:hover{color:#fff}
  .menu-btn{display:block}
  nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
- nav a{padding:14px 16px;font-size:16px;opacity:1}}
+ nav a{padding:14px 16px;font-size:16px;opacity:1}
+ .demo .sec-sub code{white-space:normal}}
 """
 
 
@@ -488,11 +489,11 @@ def bold():
 <section class="demo" id="demo">
     <div class="wrap">
         <h2 class="sec-title">A real build, in real time.</h2>
-        <p class="sec-sub"><code>jeka build --clean --duration</code> on a Commons Lang benchmark project:
+        <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
             265 source files, 24,944 tests, from clean to JAR.</p>
         <div class="demo-frame">
-            <img src="assets/screencasts/jeka.gif" width="1830" height="1208" loading="lazy"
-                 alt="Terminal recording of jeka build --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 11 seconds.">
+            <img src="assets/screencasts/jeka.gif" width="1578" height="1052" loading="lazy"
+                 alt="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
         </div>
         <p class="demo-hint">Swipe to see the full output &rarr;</p>
     </div>
