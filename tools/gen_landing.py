@@ -219,8 +219,10 @@ PILLARS = [
          tags=["Zero-config", "Properties", "Pure Java"]),
     dict(icon="bi-robot", title="Made for fresh machines",
          text="JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a "
-              "container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from "
-              "<code>jeka --help</code> and read little: about 2.3k tokens of build output over a typical test loop in "
+              "container or an AI agent's sandbox builds with nothing preinstalled. Agents don't have to guess: "
+              "<code>jeka --help</code> and <code>jeka &lt;kbean&gt;: --doc</code> document every command and option of "
+              "the installed version, so they read the real API instead of recalling it from outdated training data. "
+              "They also read little: about 2.3k tokens of build output over a typical test loop in "
               f'the <a href="{BENCH_URL}#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven (219k even with <code>-q</code>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-git", title="Ship from source, no binaries",
