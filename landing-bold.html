@@ -109,6 +109,7 @@ section{padding:120px 0}
 .bench-card{border:2px solid #ece8fb;border-radius:24px;padding:30px 32px}
 .bench-card h3{margin:0;font-size:24px;letter-spacing:-.02em}
 .bench-card .ctx{margin:4px 0 22px;font-size:15px;color:var(--muted)}
+.bench-card .ctx code{font:.9em 'JetBrains Mono',monospace}
 .bar{display:grid;grid-template-columns:64px 1fr 78px;align-items:center;gap:12px;margin-top:10px;font-size:15px;font-weight:600}
 .bar .track{height:14px;border-radius:999px;background:#f1eff8;overflow:hidden}
 .bar .fill{height:100%;border-radius:999px;background:#c9c4dc;min-width:6px}
@@ -195,7 +196,7 @@ footer a:hover{color:#fff}
             </div>
         </div>
         <div class="hero-cards">
-            <div class="card-code"><div class="fname">jeka.properties</div><pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.75</span>
+            <div class="card-code"><div class="fname">jeka.properties</div><pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.82</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
 
 <span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin</span>
@@ -243,9 +244,9 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
         <div class="pillars">
             <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Properties first, Java when you need it</h3><p>Start with zero configuration and tune standard needs in a properties file. When no plugin does what you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent write it: no plugin project to set up, nothing to publish.</p></div>
-            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for fresh machines</h3><p>JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from <code>jeka --help</code> and read little: about 2.3k tokens of build output over a typical test loop in the <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven.</p></div>
+            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for fresh machines</h3><p>JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from <code>jeka --help</code> and read little: about 2.3k tokens of build output over a typical test loop in the <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven (219k even with <code>-q</code>).</p></div>
             <div class="pillar p2"><span class="n">03</span><i class="bi bi-git"></i><h3>Ship from source, no binaries</h3><p>Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> clones and builds it on the first run, with the JDK it needs, then reuses the build. <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable, and <code>app: update</code> keeps it current: a package manager for source code.</p></div>
-            <div class="pillar p3"><span class="n">04</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI.</p></div>
+            <div class="pillar p3"><span class="n">04</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
         </div>
     </div>
 </section>
@@ -259,7 +260,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
                 <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Configure everything using properties.<br/> Define Java version, import external plugins and configure them with a concise syntax.</p><p class="note">Keys starting with <code>@</code> configure a KBean, JeKa's plugin unit: <code>@jacoco.htmlReport=false</code> sets the <code>htmlReport</code> field of the <code>jacoco</code> KBean.</p></header>
                 <pre class="code"><code><span class="snippet-token-comment"># force the use of a specific JeKa and Java version</span>
 <span class="snippet-token-comment"># versions are installed on-the-fly if missing</span>
-<span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.75</span>
+<span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.82</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
 
 <span class="snippet-token-comment"># import plugins or libs by mentioning their coordinates</span>
@@ -281,7 +282,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
             <article class="code-card">
                 <header><span class="fname">jeka.project.deps</span><h3>Dependencies Declaration</h3><p>Declare dependencies in a specific place for better clarity <br/>and separation of concerns.</p><p class="note"><code>[version]</code> pins versions: <code>*</code> covers a whole group and <code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a transitive dependency.</p></header>
                 <pre class="code"><code><span class="snippet-token-version">[version]</span>
-org.springframework.boot:spring-boot-dependencies:<span class="snippet-token-version">4.0.5@pom</span>
+org.springframework.boot:spring-boot-dependencies:<span class="snippet-token-version">4.2.0@pom</span>
 org.projectlombok:*:<span class="snippet-token-version">1.18.44</span>
 
 <span class="snippet-token-section">[compile]</span>
@@ -362,7 +363,7 @@ org.projectlombok:lombok</code></pre>
             <div class="bench-card"><h3>Cold start</h3><p class="ctx">First test run in a fresh sandbox, as an AI agent starts</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:53.8%"></span></span><span class="val">14.9 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:39.7%"></span></span><span class="val">11.0 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">27.7 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:71.1%"></span></span><span class="val">19.7 s</span></div></div>
             <div class="bench-card"><h3>JVM Docker image</h3><p class="ctx">GitHub Actions, no cache, median of 3 jobs</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:88.3%"></span></span><span class="val">53 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:25.0%"></span></span><span class="val">15 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">60 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:55.0%"></span></span><span class="val">33 s</span></div></div>
             <div class="bench-card"><h3>JAR build, warm</h3><p class="ctx">Workstation, caches and daemons warm</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:76.1%"></span></span><span class="val">5.4 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:60.6%"></span></span><span class="val">4.3 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:56.3%"></span></span><span class="val">4.0 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">7.1 s</span></div></div>
-            <div class="bench-card"><h3>Output read by an agent</h3><p class="ctx">Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:42.1%"></span></span><span class="val">≈ 253k</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:0.4%"></span></span><span class="val">≈ 2.3k</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:0.7%"></span></span><span class="val">≈ 4.2k</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">≈ 601k</span></div></div>
+            <div class="bench-card"><h3>Output read by an agent</h3><p class="ctx">Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs. Maven's <code>-q</code> only brings it to 219k</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:42.1%"></span></span><span class="val">≈ 253k</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:0.4%"></span></span><span class="val">≈ 2.3k</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:0.7%"></span></span><span class="val">≈ 4.2k</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">≈ 601k</span></div></div>
         </div>
         <div class="bench-note">
             <p><b>No tool wins everywhere.</b> Once warm, Gradle is fastest to compile, build the JAR and rerun tests after an edit, and Mill answers fastest on the shortest commands: both keep a daemon in memory. JeKa runs without one, and leads whenever nothing is warm yet: a new CI runner, a new sandbox. Over an agent's session, Gradle catches up after about nineteen edit-and-test cycles.</p>
@@ -377,7 +378,7 @@ org.projectlombok:lombok</code></pre>
             </div>
         </div>
         <div class="bench">
-            <div class="bench-card wide"><h3>Debug APK, no cache</h3><p class="ctx">From scratch, as on a new CI runner with the dependencies downloaded</p><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">155.1 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:58.7%"></span></span><span class="val">91.0 s</span></div><div class="bar"><span>Gradle, no daemon</span><span class="track"><span class="fill" style="display:block;width:97.9%"></span></span><span class="val">151.8 s</span></div></div>
+            <div class="bench-card wide"><h3>Debug APK, no cache</h3><p class="ctx">From scratch, as on a new CI runner with the dependencies downloaded: Gradle's daemon is stopped first</p><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">155.1 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:58.7%"></span></span><span class="val">91.0 s</span></div></div>
             <div class="bench-card wide"><h3>Debug APK and unit tests</h3><p class="ctx">From scratch, 17 tested modules, Robolectric</p><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:85.2%"></span></span><span class="val">224.9 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:33.2%"></span></span><span class="val">87.7 s</span></div><div class="bar"><span>Gradle, no daemon</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">264.1 s</span></div></div>
         </div>
         <div class="bench-note">
@@ -486,7 +487,7 @@ org.projectlombok:lombok</code></pre>
             <a href="https://github.com/jeka-dev/jeka/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener"><img src="img/mascot.png" width="40" alt=""> Collaborate Now <i class="bi bi-chevron-right"></i></a>
         </div>
     </div>
-    <div class="wrap copyright">Copyright © <b>JeKa</b>. All rights reserved. Icons by <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>.</div>
+    <div class="wrap copyright">Copyright © <b>JeKa</b>. Open source under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Icons by <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>.</div>
 </footer>
 
 <script>

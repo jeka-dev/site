@@ -53,9 +53,9 @@ def _tok(line):
 
 # The complete build files of the benchmark's Spring Boot app (jeka-dev/benchmark-jeka-maven-gradle, measured
 # commit c95ef7e). jeka.project.deps is verbatim but writes the BOM with the @pom syntax. jeka.properties drops the lines the build does not need
-# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to 0.11.75, where the native dependency
+# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.11.82), where the native dependency
 # engine is the default. Non-blank lines: JeKa 4 + 8 = 12; pom.xml 51 and build.gradle 35 at that commit.
-BENCH_PROPS = """jeka.version=0.11.75
+BENCH_PROPS = """jeka.version=0.11.82
 jeka.java.version=25
 
 jeka.classpath=dev.jeka:springboot-plugin
@@ -96,7 +96,7 @@ PILLARS = [
          text="JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a "
               "container or an AI agent's sandbox builds with nothing preinstalled. Agents learn it from "
               "<code>jeka --help</code> and read little: about 2.3k tokens of build output over a typical test loop in "
-              f'the <a href="{BENCH_URL}#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven.',
+              f'the <a href="{BENCH_URL}#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven (219k even with <code>-q</code>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-git", title="Ship from source, no binaries",
          text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
@@ -107,8 +107,8 @@ PILLARS = [
     dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
          text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
               "images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, "
-              "JaCoCo, Nexus, Protobuf, OpenAPI.",
-         tags=["Native", "Docker", "Plugins"]),
+              "JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.",
+         tags=["Native", "Docker", "Apache 2.0"]),
 ]
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
@@ -128,7 +128,7 @@ BENCH = [
          rows=[("Maven", 53, "53 s"), ("JeKa", 15, "15 s"), ("Gradle", 60, "60 s"), ("Mill", 33, "33 s")]),
     dict(title="JAR build, warm", ctx="Workstation, caches and daemons warm",
          rows=[("Maven", 5.4, "5.4 s"), ("JeKa", 4.3, "4.3 s"), ("Gradle", 4.0, "4.0 s"), ("Mill", 7.1, "7.1 s")]),
-    dict(title="Output read by an agent", ctx="Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs",
+    dict(title="Output read by an agent", ctx="Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs. Maven's <code>-q</code> only brings it to 219k",
          rows=[("Maven", 253000, "≈ 253k"), ("JeKa", 2300, "≈ 2.3k"), ("Gradle", 4200, "≈ 4.2k"), ("Mill", 601000, "≈ 601k")]),
 ]
 
@@ -165,8 +165,8 @@ TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
 # up-to-date tests (5.8 s) where JeKa still recompiles the test sources (15.0 s).
 ANDROID_URL = "https://github.com/jeka-dev/port-AntennaPod/blob/jeka-build/JEKA_PORT.md"
 ANDROID_BENCH = [
-    dict(title="Debug APK, no cache", ctx="From scratch, as on a new CI runner with the dependencies downloaded",
-         rows=[("Gradle", 155.1, "155.1 s"), ("JeKa", 91.0, "91.0 s"), ("Gradle, no daemon", 151.8, "151.8 s")]),
+    dict(title="Debug APK, no cache", ctx="From scratch, as on a new CI runner with the dependencies downloaded: Gradle's daemon is stopped first",
+         rows=[("Gradle", 155.1, "155.1 s"), ("JeKa", 91.0, "91.0 s")]),
     dict(title="Debug APK and unit tests", ctx="From scratch, 17 tested modules, Robolectric",
          rows=[("Gradle", 224.9, "224.9 s"), ("JeKa", 87.7, "87.7 s"), ("Gradle, no daemon", 264.1, "264.1 s")]),
 ]
@@ -269,7 +269,7 @@ def footer(cls):
             <a href="https://github.com/jeka-dev/jeka/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener"><img src="img/mascot.png" width="40" alt=""> Collaborate Now <i class="bi bi-chevron-right"></i></a>
         </div>
     </div>
-    <div class="wrap copyright">Copyright © <b>JeKa</b>. All rights reserved. Icons by <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>.</div>
+    <div class="wrap copyright">Copyright © <b>JeKa</b>. Open source under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Icons by <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>.</div>
 </footer>
 """
 
@@ -409,6 +409,7 @@ section{padding:120px 0}
 .bench-card{border:2px solid #ece8fb;border-radius:24px;padding:30px 32px}
 .bench-card h3{margin:0;font-size:24px;letter-spacing:-.02em}
 .bench-card .ctx{margin:4px 0 22px;font-size:15px;color:var(--muted)}
+.bench-card .ctx code{font:.9em 'JetBrains Mono',monospace}
 .bar{display:grid;grid-template-columns:64px 1fr 78px;align-items:center;gap:12px;margin-top:10px;font-size:15px;font-weight:600}
 .bar .track{height:14px;border-radius:999px;background:#f1eff8;overflow:hidden}
 .bar .fill{height:100%;border-radius:999px;background:#c9c4dc;min-width:6px}
