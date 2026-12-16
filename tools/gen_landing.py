@@ -270,6 +270,9 @@ TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
          ("SonarQube", "https://www.sonarsource.com/products/sonarqube/", "sonar.png"),
          ("Protobuf", "https://protobuf.dev/", "protobuf.png"),
          ("IntelliJ IDEA", "https://www.jetbrains.com/idea/", "intellij-idea.svg"),
+         # The official VS Code icon, with its name. TODO: link to the JeKa extension on the VS Code Marketplace once
+         # it is published.
+         ("Visual Studio Code", "https://code.visualstudio.com/", "vscode.png"),
          # Plugins maintained in their own repository (see "Official Plugins" in the JeKa docs).
          ("JavaFX", "https://openjfx.io/", "javafx.png"),
          ("SpotBugs", "https://spotbugs.github.io/", "spotbugs.png"),
@@ -655,7 +658,8 @@ def bold():
         <h2 class="sec-title">See it run.</h2>
         <div class="demo-tabs" role="tablist" aria-label="Demos">
             <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">A real build</button>
-            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false">&#9654; Run an app from Git</button>
+            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false">&#9654; Run from Git</button>
+            <button type="button" role="tab" id="tab-install" aria-controls="pane-install" aria-selected="false">&#9654; Install &amp; share</button>
         </div>
         <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
             <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
@@ -666,11 +670,19 @@ def bold():
             </div>
         </div>
         <div class="demo-pane" id="pane-git" role="tabpanel" aria-labelledby="tab-git">
-            <p class="sec-sub"><code>jeka -r &lt;repo&gt; -p</code> clones, builds and runs it, fetching the JDK it needs.
-                The next runs start at once. Install it as a command on your PATH, even as a native executable.</p>
+            <p class="sec-sub"><code>jeka -r &lt;repo&gt; -p</code> clones, builds and runs a Java app, fetching the JDK it needs.
+                The next runs start at once, and a shorthand makes it a command of your own.</p>
             <div class="demo-frame">
                 <img data-src="assets/screencasts/run-from-git.gif" width="1577" height="1130"
-                     alt="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, through a shorthand, then installs it on the PATH as a JVM app and as a native executable.">
+                     alt="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, then through a jeka ::cowsay shorthand.">
+            </div>
+        </div>
+        <div class="demo-pane" id="pane-install" role="tabpanel" aria-labelledby="tab-install">
+            <p class="sec-sub"><code>jeka app: install</code> puts an app from Git on your PATH, even as a native executable.
+                Share your apps in a catalog: others install them by name.</p>
+            <div class="demo-frame">
+                <img data-src="assets/screencasts/install-and-share.gif" width="1577" height="1130"
+                     alt="Terminal recording: jeka app: install puts cowsay on the PATH, used in a pipe with fortune; kill8 is installed from a catalog and frees a port; cowsay is installed as a native executable that starts in milliseconds.">
             </div>
         </div>
         <p class="demo-hint">Swipe to see the full output &rarr;</p>
