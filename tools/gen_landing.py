@@ -156,6 +156,20 @@ TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
          ("SpotBugs", "https://spotbugs.github.io/", "spotbugs.png"),
          ("Checkstyle", "https://checkstyle.org/", "checkstyle.png"),
          ("PIT", "https://pitest.org/", "pitest.png")]
+# An entry can take an optional 4th field, a badge shown on the card (e.g. "Preview").
+# Only list technologies JeKa supports today: Android stays out until its plugin is released.
+
+# A real Android app ported from Gradle to JeKa with the Android plugin: AntennaPod, 36 modules.
+# Figures from JEKA_PORT.md of jeka-dev/port-AntennaPod, GitHub Actions run 49236384197 (ubuntu-latest, 4 CPUs),
+# median of 3 runs, JeKa 0.11.80 master b08bc40, Android plugin b1d4e1b. Keep its caveat next to them: Gradle skips
+# up-to-date tests (5.8 s) where JeKa still recompiles the test sources (15.0 s).
+ANDROID_URL = "https://github.com/jeka-dev/port-AntennaPod/blob/jeka-build/JEKA_PORT.md"
+ANDROID_BENCH = [
+    dict(title="Debug APK, no cache", ctx="From scratch, as on a new CI runner with the dependencies downloaded",
+         rows=[("Gradle", 155.1, "155.1 s"), ("JeKa", 91.0, "91.0 s"), ("Gradle, no daemon", 151.8, "151.8 s")]),
+    dict(title="Debug APK and unit tests", ctx="From scratch, 17 tested modules, Robolectric",
+         rows=[("Gradle", 224.9, "224.9 s"), ("JeKa", 87.7, "87.7 s"), ("Gradle, no daemon", 264.1, "264.1 s")]),
+]
 # The cards wrap in centred rows (CSS .techs), so any count works: an incomplete last row is centred.
 
 
@@ -215,9 +229,11 @@ def videos(card_cls="video"):
 
 
 def techs(cls="tech"):
-    return "\n            ".join(
-        f'<a class="{cls}" href="{href}" target="_blank" rel="noopener" title="{name}"><img src="img/3rdParty/{img}" alt="{name}"></a>'
-        for name, href, img in TECHS)
+    def card(name, href, img, badge=None):
+        tag = f'<span class="tech-badge">{badge}</span>' if badge else ""
+        return (f'<a class="{cls}" href="{href}" target="_blank" rel="noopener" title="{name}">'
+                f'<img src="img/3rdParty/{img}" alt="{name}">{tag}</a>')
+    return "\n            ".join(card(*t) for t in TECHS)
 
 
 def footer(cls):
@@ -401,6 +417,18 @@ section{padding:120px 0}
 .bench-note{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:22px;padding:24px 32px;border-radius:24px;background:var(--lilac)}
 .bench-note p{margin:0;max-width:70ch}
 .bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
+.bench-card.wide .bar{grid-template-columns:150px 1fr 78px}
+.bar span:first-child{white-space:nowrap}
+.case{display:flex;gap:28px;align-items:center;margin-top:96px}
+.case-logo{width:96px;flex-shrink:0}
+.case h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
+.case .sec-sub{font-size:17px;max-width:none}
+.case .sec-sub a{color:var(--violet);font-weight:600}
+.case-tag{display:inline-block;vertical-align:middle;margin:0 8px 6px 0;padding:4px 10px;border-radius:999px;background:var(--yellow);color:var(--ink);font:700 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.case + .bench{margin-top:36px}
+.tech{position:relative}
+.tech-badge{position:absolute;top:8px;right:8px;font:700 10px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--yellow);color:var(--ink)}
+@media (max-width:520px){.case{flex-direction:column;align-items:flex-start;gap:14px}.case-logo{width:64px}.bench-card.wide .bar{grid-template-columns:118px 1fr 60px;font-size:13px;gap:8px}}
 .pillar p a{color:inherit;text-underline-offset:3px}
 .vid-sec{background:var(--lilac)}
 .videos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:60px}
@@ -461,8 +489,11 @@ def bold():
             f'<div class="bar{" jeka" if tool == "JeKa" else ""}"><span>{tool}</span>'
             f'<span class="track"><span class="fill" style="display:block;width:{v / top * 100:.1f}%"></span></span>'
             f'<span class="val">{label}</span></div>' for tool, v, label in b["rows"])
-        return f'<div class="bench-card"><h3>{b["title"]}</h3><p class="ctx">{b["ctx"]}</p>{bars}</div>'
+        return f'<div class="bench-card{extra}"><h3>{b["title"]}</h3><p class="ctx">{b["ctx"]}</p>{bars}</div>'
+    extra = ""
     bench = "\n            ".join(bench_card(b) for b in BENCH)
+    extra = " wide"
+    android_bench = "\n            ".join(bench_card(b) for b in ANDROID_BENCH)
     return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
 <header>
     <div class="wrap">
@@ -542,6 +573,21 @@ def bold():
         <div class="bench-note">
             <p><b>No tool wins everywhere.</b> Once warm, Gradle is fastest to compile, build the JAR and rerun tests after an edit, and Mill answers fastest on the shortest commands: both keep a daemon in memory. JeKa runs without one, and leads whenever nothing is warm yet: a new CI runner, a new sandbox. Over an agent's session, Gradle catches up after about nineteen edit-and-test cycles.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
+        </div>
+
+        <div class="case">
+            <img class="case-logo" src="img/3rdParty/android.svg" alt="">
+            <div>
+                <h3><span class="case-tag">Experimental</span> A real Android app.</h3>
+                <p class="sec-sub"><a href="https://github.com/jeka-dev/port-AntennaPod">AntennaPod</a>, the open-source podcast app, ported from Gradle to JeKa with an experimental Android plugin, not released yet: 36 modules, flavors, View Binding, R8, Lint, Checkstyle, SpotBugs, unit and instrumented tests. The app runs and its instrumented tests pass. GitHub Actions, median of 3 runs.</p>
+            </div>
+        </div>
+        <div class="bench">
+            {android_bench}
+        </div>
+        <div class="bench-note">
+            <p><b>Gradle still wins when tests are up to date:</b> it skips them (5.8&nbsp;s), where JeKa compiles the test sources again (15.0&nbsp;s). With nothing to rebuild and no tests, JeKa takes 2.4&nbsp;s, Gradle 5.0&nbsp;s.</p>
+            <a href="{ANDROID_URL}#benchmark">Read the port notes &rarr;</a>
         </div>
     </div>
 </section>

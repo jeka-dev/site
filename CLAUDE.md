@@ -25,6 +25,7 @@ To preview locally, serve the repo root with any static server, for example `pyt
   - the four code examples of the "Show me the code" section are copied verbatim from the snippet grid of `index.html`, so changing them there flows into the next generation. `SYNTAX_NOTES` adds explanations under two of them, keyed by snippet title; an assert fails if a title changes.
   - the hero's build files (`BENCH_PROPS`, `BENCH_DEPS`) are the benchmark's Spring Boot app, not the `index.html` examples. An assert checks their line count against the Maven and Gradle figures in `BUILD_LINES`.
   - the yellow band (`FACTS`) and the benchmark section (`BENCH`) quote the published benchmark; keep them consistent with each other.
+  - `ANDROID_BENCH`, the "Experimental: a real Android app." block, quotes the AntennaPod port (`jeka-dev/port-AntennaPod`, branch `jeka-build`, `JEKA_PORT.md`). Android support is experimental and its plugin isn't released, so the block is labelled experimental and Android has no card in the tech grid (`TECHS` lists only what JeKa supports today). Revisit both once the plugin is released.
   - the "A real build, in real time" section embeds `assets/screencasts/jeka.gif` with its pixel size in the `<img>` tag; update `width`/`height` if the GIF changes.
 
   The page is standalone: it uses `css/icon.min.css` for icons and files from `img/` and `assets/`, but none of the template CSS or JS. Under 520px wide, the nav collapses behind a menu button.
