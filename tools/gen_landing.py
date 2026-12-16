@@ -217,7 +217,7 @@ PILLARS = [
               "you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent "
               "write it: no plugin project to set up, nothing to publish.",
          tags=["Zero-config", "Properties", "Pure Java"]),
-    dict(icon="bi-robot", title="Made for fresh machines",
+    dict(icon="bi-robot", title="Made for CI runners and AI agents",
          text="JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a "
               "container or an AI agent's sandbox builds with nothing preinstalled. Agents don't have to guess: "
               "<code>jeka --help</code> and <code>jeka &lt;kbean&gt;: --doc</code> document every command and option of "
@@ -699,7 +699,7 @@ def bold():
             {bench}
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> Once warm, Gradle is fastest to compile, build the JAR and rerun tests after an edit, and Mill answers fastest on the shortest commands: both keep a daemon in memory. JeKa runs without one, and leads whenever nothing is warm yet: a new CI runner, a new sandbox. Over an agent's session, Gradle catches up after about nineteen edit-and-test cycles.</p>
+            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
         </div>
 
