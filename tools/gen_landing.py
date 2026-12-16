@@ -386,6 +386,29 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
 });
 </script>"""
 
+DEMO_JS = """<script>
+(function () {
+    var tabs = document.querySelectorAll('.demo-tabs [role=tab]');
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            tabs.forEach(function (t) {
+                var on = t === tab;
+                t.setAttribute('aria-selected', on);
+                var pane = document.getElementById(t.getAttribute('aria-controls'));
+                pane.classList.toggle('on', on);
+                if (on) {  // load the GIF on first display, and restart it from the beginning
+                    var img = pane.querySelector('img');
+                    var src = img.getAttribute('data-src') || img.getAttribute('src');
+                    img.removeAttribute('data-src');
+                    img.src = '';
+                    img.src = src;
+                }
+            });
+        });
+    });
+})();
+</script>"""
+
 MENU_JS = """<script>
 (function () {
     var header = document.querySelector('body > header');
@@ -475,12 +498,15 @@ a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underli
 .stat span{font-weight:600;font-size:15px;opacity:.8}
 .demo{background:var(--ink);color:#fff;text-align:center}
 .demo .sec-sub{margin:0 auto;color:#c9c5e4}
+.demo-tabs{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;margin:8px 0 28px;border-radius:999px;background:rgba(255,255,255,.07)}
+.demo-tabs button{appearance:none;border:0;cursor:pointer;padding:11px 22px;border-radius:999px;background:none;color:#c9c5e4;font:600 15px 'Inter',sans-serif;transition:background .15s,color .15s}
+.demo-tabs button:hover{color:#fff}
+.demo-tabs button[aria-selected=true]{background:var(--yellow);color:var(--ink)}
+.demo-pane{display:none}.demo-pane.on{display:block}
 .demo .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
 .demo-frame{margin:48px auto 0;max-width:860px;border-radius:16px;overflow:hidden;border:1px solid #2c2860;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .demo-frame img{display:block;width:100%;height:auto}
 .demo-hint{display:none;margin:12px 0 0;font-size:14px;color:#8e88b8}
-.demo-more{margin:24px 0 0;font-size:16px}
-.demo-more a{color:var(--yellow);font-weight:600;text-underline-offset:4px}
 section{padding:120px 0}
 .sec-title{font-size:clamp(36px,5.2vw,64px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;font-weight:700}
 .sec-sub{font-size:20px;color:var(--muted);max-width:52ch;margin:0}
@@ -626,15 +652,28 @@ def bold():
 
 <section class="demo" id="demo">
     <div class="wrap">
-        <h2 class="sec-title">A real build, in real time.</h2>
-        <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
-            265 source files, 24,944 tests, from clean to JAR.</p>
-        <div class="demo-frame">
-            <img src="assets/screencasts/jeka.gif" width="1578" height="1052" loading="lazy"
-                 alt="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
+        <h2 class="sec-title">See it run.</h2>
+        <div class="demo-tabs" role="tablist" aria-label="Demos">
+            <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">A real build</button>
+            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false">&#9654; Run an app from Git</button>
+        </div>
+        <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
+            <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
+                265 source files, 24,944 tests, from clean to JAR, in real time.</p>
+            <div class="demo-frame">
+                <img src="assets/screencasts/jeka.gif" width="1578" height="1052" loading="lazy"
+                     alt="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
+            </div>
+        </div>
+        <div class="demo-pane" id="pane-git" role="tabpanel" aria-labelledby="tab-git">
+            <p class="sec-sub"><code>jeka -r &lt;repo&gt; -p</code> clones, builds and runs it, fetching the JDK it needs.
+                The next runs start at once. Install it as a command on your PATH, even as a native executable.</p>
+            <div class="demo-frame">
+                <img data-src="assets/screencasts/run-from-git.gif" width="1577" height="1130"
+                     alt="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, through a shorthand, then installs it on the PATH as a JVM app and as a native executable.">
+            </div>
         </div>
         <p class="demo-hint">Swipe to see the full output &rarr;</p>
-        <p class="demo-more"><a href="https://jeka-dev.github.io/jeka/external-resources/">More videos and articles in the docs &rarr;</a></p>
     </div>
 </section>
 
@@ -709,6 +748,7 @@ def bold():
 {footer("")}
 {SMOOTH}
 {MENU_JS}
+{DEMO_JS}
 </body>
 </html>
 """
