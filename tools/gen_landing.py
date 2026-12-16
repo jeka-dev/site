@@ -218,12 +218,10 @@ PILLARS = [
               "write it: no plugin project to set up, nothing to publish.",
          tags=["Zero-config", "Properties", "Pure Java"]),
     dict(icon="bi-robot", title="Made for CI runners and AI agents",
-         text="JeKa fetches the exact JDK, GraalVM and Node.js versions a build needs, so a new CI runner, a "
-              "container or an AI agent's sandbox builds with nothing preinstalled. Agents don't have to guess: "
-              "<code>jeka --help</code> and <code>jeka &lt;kbean&gt;: --doc</code> document every command and option of "
-              "the installed version, so they read the real API instead of recalling it from outdated training data. "
-              "They also read little: about 2.3k tokens of build output over a typical test loop in "
-              f'the <a href="{BENCH_URL}#agent">benchmark</a>, against 4.2k with Gradle and 253k with Maven (219k even with <code>-q</code>).',
+         text="JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds "
+              "with nothing preinstalled. Agents don't guess: the help is navigable, from <code>jeka --help</code> to "
+              "<code>jeka --doc</code> and each KBean's <code>--doc</code>, for the installed version. And they read little: about 2.3k tokens of output per test loop, against 4.2k for "
+              f'Gradle and 253k for Maven (<a href="{BENCH_URL}#agent">benchmark</a>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-git", title="Ship from source, no binaries",
          text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
