@@ -206,7 +206,7 @@ QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
 BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
 
 NAV = [("Github", "https://github.com/jeka-dev/jeka", True),
-       ("Videos", "#seeinaction", False),
+       ("Demo", "#demo", False),
        ("Examples", "https://jeka-dev.github.io/jeka/examples/", True),
        ("Documentation", "https://jeka-dev.github.io/jeka", True)]
 
@@ -258,12 +258,6 @@ BENCH = [
     dict(title="Output read by an agent", ctx="Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs. Maven's <code>-q</code> only brings it to 219k",
          rows=[("Maven", 253000, "≈ 253k"), ("JeKa", 2300, "≈ 2.3k"), ("Gradle", 4200, "≈ 4.2k"), ("Mill", 601000, "≈ 601k")]),
 ]
-
-YOUTUBE = [("Write Robust Scripts in Java", "r-PUX6amBrw"),
-           ("Build Cloud-Native Spring-Boot Applications", "yfmaAwAjJ2w")]
-ASCIINEMA = [("Discover JeKa in Terminal", "6hW6WraVVM1QEVXQYwtP1rpE6"),
-             ('Run Applications Directly from Remote <a href="https://github.com/jeka-dev/demo-cowsay">Git repo</a>',
-              "CxvamfPUaCNV7aq3Ll9XBxmza")]
 
 TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
          ("Git", "https://git-scm.com/", "git.png"),
@@ -330,29 +324,11 @@ def nav_links(cls=""):
 
 def cta_buttons(primary_cls, secondary_cls):
     return f"""<a class="{primary_cls}" href="{QUICK_START}" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Quick Start</a>
-            <a class="{secondary_cls}" href="#seeinaction"><i class="bi bi-youtube"></i> Watch Video</a>"""
+            <a class="{secondary_cls}" href="#demo"><i class="bi bi-play-circle"></i> See it run</a>"""
 
 
 def code(c):
     return f'<pre class="code"><code>{c}</code></pre>'
-
-
-def videos(card_cls="video"):
-    items = []
-    for title, vid in YOUTUBE:
-        items.append(f"""<figure class="{card_cls}">
-                <figcaption>{title}</figcaption>
-                <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/{vid}?controls=1&amp;vq=hd1080"
-                    title="{title}" frameborder="0" loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-            </figure>""")
-    for title, cid in ASCIINEMA:
-        items.append(f"""<figure class="{card_cls}">
-                <figcaption>{title}</figcaption>
-                <div class="cast"><script async id="asciicast-{cid}" src="https://asciinema.org/a/{cid}.js"></script></div>
-            </figure>""")
-    return "\n            ".join(items)
 
 
 def techs(cls="tech"):
@@ -438,10 +414,6 @@ a{color:inherit}
 .wrap{max-width:var(--maxw,1120px);margin:0 auto;padding:0 24px}
 pre.code{margin:0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;tab-size:4}
 pre.code code{font-family:inherit;white-space:pre}
-.frame{position:relative;aspect-ratio:16/9;width:100%}
-.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.cast{width:100%;overflow:hidden}
-.cast iframe{width:100%!important;max-width:100%}
 figure{margin:0}
 .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:32px;padding-top:56px;padding-bottom:32px}
 .footer-grid h4{margin:0 0 12px;font-size:15px}
@@ -509,6 +481,8 @@ a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underli
 .demo-frame{margin:48px auto 0;max-width:860px;border-radius:16px;overflow:hidden;border:1px solid #2c2860;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .demo-frame img{display:block;width:100%;height:auto}
 .demo-hint{display:none;margin:12px 0 0;font-size:14px;color:#8e88b8}
+.demo-more{margin:24px 0 0;font-size:16px}
+.demo-more a{color:var(--yellow);font-weight:600;text-underline-offset:4px}
 section{padding:120px 0}
 .sec-title{font-size:clamp(36px,5.2vw,64px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;font-weight:700}
 .sec-sub{font-size:20px;color:var(--muted);max-width:52ch;margin:0}
@@ -558,12 +532,6 @@ section{padding:120px 0}
 .tech-badge{position:absolute;top:8px;right:8px;font:700 10px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--yellow);color:var(--ink)}
 @media (max-width:520px){.case{flex-direction:column;align-items:flex-start;gap:14px}.case-logo{width:64px}.bench-card.wide .bar{grid-template-columns:118px 1fr 60px;font-size:13px;gap:8px}}
 .pillar p a{color:inherit;text-underline-offset:3px}
-.vid-sec{background:var(--lilac)}
-.videos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:60px}
-.video{background:#fff;border-radius:20px;padding:14px;box-shadow:0 18px 50px rgba(109,74,255,.12)}
-.video figcaption{font:700 19px 'Space Grotesk',sans-serif;padding:8px 8px 14px;letter-spacing:-.01em}
-.video figcaption a{color:var(--violet)}
-.video .frame,.video .cast{border-radius:12px;overflow:hidden}
 .techs{--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:56px}
 .tech{flex:0 0 calc((100% - (var(--cols) - 1) * 18px) / var(--cols));display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px solid #ece8fb;transition:all .2s}
 @media (max-width:980px){.techs{--cols:4}}
@@ -581,7 +549,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
- .code-grid,.videos,.bench,.pillars{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.bench,.pillars{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
  .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
@@ -668,6 +636,7 @@ def bold():
                  alt="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
         </div>
         <p class="demo-hint">Swipe to see the full output &rarr;</p>
+        <p class="demo-more"><a href="https://jeka-dev.github.io/jeka/external-resources/">More videos and articles in the docs &rarr;</a></p>
     </div>
 </section>
 
@@ -716,16 +685,6 @@ def bold():
         <div class="bench-note">
             <p><b>Gradle still wins when tests are up to date:</b> it skips them (5.8&nbsp;s), where JeKa compiles the test sources again (15.0&nbsp;s). With nothing to rebuild and no tests, JeKa takes 2.4&nbsp;s, Gradle 5.0&nbsp;s.</p>
             <a href="{ANDROID_URL}#benchmark">Read the port notes &rarr;</a>
-        </div>
-    </div>
-</section>
-
-<section class="vid-sec" id="seeinaction">
-    <div class="wrap">
-        <h2 class="sec-title">See it in action</h2>
-        <p class="sec-sub">From one-file scripts to cloud-native Spring Boot apps.</p>
-        <div class="videos">
-            {videos()}
         </div>
     </div>
 </section>
