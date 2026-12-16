@@ -143,12 +143,20 @@ TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
          ("Nexus", "https://www.sonatype.com/products/sonatype-nexus-repository", "nexus.png"),
          ("Kotlin", "https://kotlinlang.org/", "kotlin.png"),
          ("Spring Boot", "https://spring.io/projects/spring-boot#overview", "spring-boot-logo-300x158.png"),
+         ("Micronaut", "https://micronaut.io/", "micronaut.svg"),
          ("Docker", "https://www.docker.com/", "docker.png"),
          ("GraalVM", "https://www.graalvm.org/", "graal.png"),
          ("Node.js", "https://nodejs.org/en", "node.png"),
-         ("OpenAI", "https://openai.com/", "open.png"),
+         ("OpenAPI", "https://www.openapis.org/", "open.png"),  # open.png is the OpenAPI Initiative logo
          ("SonarQube", "https://www.sonarsource.com/products/sonarqube/", "sonar.png"),
-         ("Protobuf", "https://protobuf.dev/", "protobuf.png")]
+         ("Protobuf", "https://protobuf.dev/", "protobuf.png"),
+         ("IntelliJ IDEA", "https://www.jetbrains.com/idea/", "intellij-idea.svg"),
+         # Plugins maintained in their own repository (see "Official Plugins" in the JeKa docs).
+         ("JavaFX", "https://openjfx.io/", "javafx.png"),
+         ("SpotBugs", "https://spotbugs.github.io/", "spotbugs.png"),
+         ("Checkstyle", "https://checkstyle.org/", "checkstyle.png"),
+         ("PIT", "https://pitest.org/", "pitest.png")]
+# The cards wrap in centred rows (CSS .techs), so any count works: an incomplete last row is centred.
 
 
 # ---------------------------------------------------------------- shared HTML helpers
@@ -400,8 +408,11 @@ section{padding:120px 0}
 .video figcaption{font:700 19px 'Space Grotesk',sans-serif;padding:8px 8px 14px;letter-spacing:-.01em}
 .video figcaption a{color:var(--violet)}
 .video .frame,.video .cast{border-radius:12px;overflow:hidden}
-.techs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:56px}
-.tech{display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px solid #ece8fb;transition:all .2s}
+.techs{--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:56px}
+.tech{flex:0 0 calc((100% - (var(--cols) - 1) * 18px) / var(--cols));display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px solid #ece8fb;transition:all .2s}
+@media (max-width:980px){.techs{--cols:4}}
+@media (max-width:720px){.techs{--cols:3}}
+@media (max-width:520px){.techs{--cols:2}}
 .tech:hover{border-color:var(--violet);transform:translateY(-3px)}
 .tech img{max-height:52px;max-width:75%}
 .final{background:linear-gradient(110deg,var(--violet),var(--pink));color:#fff;text-align:center;padding:110px 0}
