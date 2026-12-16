@@ -257,27 +257,25 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
         <div class="code-grid">
             <article class="code-card">
-                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Configure everything using properties.<br/> Define Java version, import external plugins and configure them with a concise syntax.</p><p class="note">Keys starting with <code>@</code> configure a KBean, JeKa's plugin unit: <code>@jacoco.htmlReport=false</code> sets the <code>htmlReport</code> field of the <code>jacoco</code> KBean.</p></header>
-                <pre class="code"><code><span class="snippet-token-comment"># force the use of a specific JeKa and Java version</span>
-<span class="snippet-token-comment"># versions are installed on-the-fly if missing</span>
+                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.</p><p class="note">A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: <code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the <code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.</p></header>
+                <pre class="code"><code><span class="snippet-token-comment"># JeKa and the JDK are downloaded on the fly if missing</span>
 <span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.82</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
 
-<span class="snippet-token-comment"># import plugins or libs by mentioning their coordinates</span>
+<span class="snippet-token-comment"># plugins, by their Maven coordinates</span>
 <span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin dev.jeka:jacoco-plugin</span>
 
-<span class="snippet-token-comment"># activate plugin's KBeans</span>
+<span class="snippet-token-comment"># activate KBeans, then set their fields</span>
 <span class="snippet-token-key">@springboot</span>=<span class="snippet-token-value">on</span>
 <span class="snippet-token-key">@jacoco</span>=<span class="snippet-token-value">on</span>
-
-<span class="snippet-token-comment"># configure the different aspects of the build</span>
 <span class="snippet-token-key">@project.gitVersioning.enable</span>=<span class="snippet-token-value">true</span>
+<span class="snippet-token-key">@docker.jvmBaseImage</span>=<span class="snippet-token-value">amazoncorretto:25</span>
 
-<span class="snippet-token-key">@jacoco.htmlReport</span>=<span class="snippet-token-value">false</span>
-
-<span class="snippet-token-key">@docker.jvmBaseImage</span>=<span class="snippet-token-value">amazoncorretto:25.0.2</span>
-<span class="snippet-token-key">@docker.jvmAgents.0.coordinate</span>=<span class="snippet-token-value">io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0</span>
-<span class="snippet-token-key">@docker.jvmAgents.0.optionLine</span>=<span class="snippet-token-value">-Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp</span></code></pre>
+<span class="snippet-token-comment"># add the OpenTelemetry agent to the Docker image</span>
+<span class="snippet-token-key">@docker.jvmAgents.otel.coordinate</span>=<span class="snippet-token-value">\</span>
+<span class="snippet-token-value">    io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0</span>
+<span class="snippet-token-key">@docker.jvmAgents.otel.optionLine</span>=<span class="snippet-token-value">\</span>
+<span class="snippet-token-value">    -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp</span></code></pre>
             </article>
             <article class="code-card">
                 <header><span class="fname">jeka.project.deps</span><h3>Dependencies Declaration</h3><p>Declare dependencies in a specific place for better clarity <br/>and separation of concerns.</p><p class="note"><code>[version]</code> pins versions: <code>*</code> covers a whole group and <code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a transitive dependency.</p></header>
@@ -304,50 +302,49 @@ org.springframework.boot:spring-boot-starter-webmvc-test
 org.projectlombok:lombok</code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka-src/Custom.java</span><h3>Programmatic Configuration</h3><p>Fill the gaps of existing plugins with plain Java, right in your repo. <br/>Call any 3rd-party library from your build code.</p></header>
-                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.guava:guava:33.5.0-jre"</span>)
-<span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.13.2"</span>)
+                <header><span class="fname">jeka-src/Custom.java</span><h3>Your Logic in the Build</h3><p>Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version, the Git commit and the build time.</p></header>
+                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.15.0"</span>)
 <span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
-    
-    <span class="snippet-token-annotation">@JkPostInit</span>
-    <span class="snippet-token-type">private void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
+
+    <span class="snippet-token-annotation">@JkPostInit</span>(required = <span class="snippet-token-type">true</span>)
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
         JkProject project = projectKBean.project;
-        project.compilation.postCompileActions
-            .<span class="snippet-token-method">append</span>(<span class="snippet-token-string">"import-resources"</span>, () -> <span class="snippet-token-method">importResources</span>(project));
-    }
-    
-    <span class="snippet-token-type">private void</span> <span class="snippet-token-method">importResources</span>(JkProject project) {
-        Path zip = JkPathFile.<span class="snippet-token-method">of</span>(this.<span class="snippet-token-method">getOutputDir</span>().<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"res.zip"</span>))
-            .<span class="snippet-token-method">fetchContentFrom</span>(<span class="snippet-token-string">"https://myhost/myres.zip"</span>)
-            .<span class="snippet-token-method">get</span>();
-        JkZipTree.<span class="snippet-token-method">of</span>(zip).<span class="snippet-token-method">copyTo</span>(
-            project.compilation.layout.<span class="snippet-token-method">resolveClassDir</span>());
+        project.compilation.postCompileActions.<span class="snippet-token-method">append</span>(
+                <span class="snippet-token-string">"build-info"</span>, () -&gt; <span class="snippet-token-method">buildInfo</span>(project));
     }
 
+    <span class="snippet-token-comment">// Writes build-info.json among the compiled classes</span>
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">buildInfo</span>(JkProject project) {
+        Map&lt;String, String&gt; info = Map.<span class="snippet-token-method">of</span>(
+                <span class="snippet-token-string">"version"</span>, project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">toString</span>(),
+                <span class="snippet-token-string">"commit"</span>, JkGit.<span class="snippet-token-method">of</span>().<span class="snippet-token-method">getCurrentCommit</span>(),
+                <span class="snippet-token-string">"builtAt"</span>, Instant.<span class="snippet-token-method">now</span>().<span class="snippet-token-method">toString</span>());
+        Path classDir = project.compilation.layout
+                .<span class="snippet-token-method">resolveClassDir</span>();
+        JkPathFile.<span class="snippet-token-method">of</span>(classDir.<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"build-info.json"</span>))
+                .<span class="snippet-token-method">write</span>(<span class="snippet-token-type">new</span> Gson().<span class="snippet-token-method">toJson</span>(info));
+    }
 }</code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka-src/Task.java</span><h3>Custom Tasks</h3><p>Write tasks using pure Java methods. <br/>Invoke directly from command-line <code>jeka task: deployFtp</code> without compiling.</p></header>
-                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"commons-net:commons-net:3.11.1"</span>)
-<span class="snippet-token-type">class</span> Task <span class="snippet-token-type">extends</span> KBean {
+                <header><span class="fname">jeka-src/Db.java</span><h3>Your Own Commands</h3><p>Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. <code>@JkPropValue</code> reads settings from properties or environment variables, as the database password here. No plugin to write or publish: JeKa compiles <code>jeka-src</code> for you.</p></header>
+                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"org.flywaydb:flyway-database-postgresql:13.15.0"</span>)
+<span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"org.postgresql:postgresql:42.7.15"</span>)
+<span class="snippet-token-type">class</span> Db <span class="snippet-token-type">extends</span> KBean {
 
-    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"FTP_PWD"</span>)
-    <span class="snippet-token-type">public</span> String ftpPassword;
+    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"DB_URL"</span>)
+    <span class="snippet-token-type">public</span> String url = <span class="snippet-token-string">"jdbc:postgresql://localhost/app"</span>;
 
-    <span class="snippet-token-annotation">@JkInject</span>
-    <span class="snippet-token-type">private</span> ProjectKBean projectKBean;
+    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"DB_PASSWORD"</span>)
+    <span class="snippet-token-type">public</span> String password;
 
-    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Deploy Spring-Boot application on remote server"</span>)
-    <span class="snippet-token-type">public void</span> <span class="snippet-token-method">deployFtp</span>() <span class="snippet-token-type">throws</span> IOException {
-        Path jar = projectKBean.project.artifactLocator.<span class="snippet-token-method">getMainArtifactPath</span>();
-        FTPClient ftp = <span class="snippet-token-type">new</span> FTPClient();
-        ftp.<span class="snippet-token-method">connect</span>(<span class="snippet-token-string">"my.ftp.server"</span>, <span class="snippet-token-string">21</span>);
-        ftp.<span class="snippet-token-method">login</span>(<span class="snippet-token-string">"myUser"</span>, ftpPassword);
-        <span class="snippet-token-type">try</span> (InputStream input = Files.<span class="snippet-token-method">newInputStream</span>(jar)) {
-            ftp.<span class="snippet-token-method">storeFile</span>(<span class="snippet-token-string">"/usr/local/myapp/app.jar"</span>, input);
-        }
-        ftp.<span class="snippet-token-method">logout</span>();
-        ftp.<span class="snippet-token-method">disconnect</span>();
+    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Applies the pending SQL migrations"</span>)
+    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">migrate</span>() {
+        Flyway.<span class="snippet-token-method">configure</span>()
+                .<span class="snippet-token-method">dataSource</span>(url, <span class="snippet-token-string">"app"</span>, password)
+                .<span class="snippet-token-method">locations</span>(<span class="snippet-token-string">"filesystem:db/migration"</span>)
+                .<span class="snippet-token-method">load</span>()
+                .<span class="snippet-token-method">migrate</span>();
     }
 }</code></pre>
             </article>

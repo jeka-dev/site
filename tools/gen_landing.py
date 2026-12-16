@@ -1,6 +1,7 @@
 """Generate landing-bold.html.
 
-Code snippets are extracted verbatim from index.html so the technical content stays identical.
+The dependencies example is extracted verbatim from index.html; the other code examples (CODE_CARDS) are the
+page's own, taken from the JeKa docs (docs/how-to/customize-build.md).
 Usage (from the repo root): python3 tools/gen_landing.py .
 """
 import re
@@ -24,9 +25,6 @@ for s, f in zip(SNIPPETS, FILES):
 
 # Syntax notes added under the legends on landing-bold.html only, for readers who have never seen JeKa.
 SYNTAX_NOTES = {
-    "Build Configuration": "Keys starting with <code>@</code> configure a KBean, JeKa's plugin unit: "
-                           "<code>@jacoco.htmlReport=false</code> sets the <code>htmlReport</code> field of the "
-                           "<code>jacoco</code> KBean.",
     "Dependencies Declaration": "<code>[version]</code> pins versions: <code>*</code> covers a whole group and "
                                 "<code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a "
                                 "transitive dependency.",
@@ -49,6 +47,133 @@ def _tok(line):
         k, v = line.split("=", 1)
         return f'<span class="snippet-token-key">{k}</span>=' + (f'<span class="snippet-token-value">{v}</span>' if v else "")
     return line
+
+
+def _esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _props(src):
+    """Highlight a properties file: comments, keys and values, with backslash line continuations."""
+    out, continued = [], False
+    for line in src.split("\n"):
+        if continued:  # the rest of a value split with a trailing backslash
+            out.append(f'<span class="snippet-token-value">{_esc(line)}</span>')
+        elif line.startswith("#"):
+            out.append(f'<span class="snippet-token-comment">{_esc(line)}</span>')
+        else:
+            out.append(_tok(_esc(line)))
+        continued = line.endswith("\\") and not line.startswith("#")
+    return "\n".join(out)
+
+
+_JAVA = re.compile(r'(?P<comment>//[^\n]*)|(?P<string>"[^"\n]*")|(?P<annotation>@\w+)'
+                   r'|(?P<type>\b(?:class|extends|private|public|static|void|boolean|new|return|throws|true|false)\b)'
+                   r'|(?P<method>\b[a-z]\w*(?=\())')
+
+
+def _java(src):
+    """Highlight Java: strings, annotations, keywords and method calls (enough for short examples)."""
+    out, pos = [], 0
+    for m in _JAVA.finditer(src):
+        out.append(_esc(src[pos:m.start()]))
+        out.append(f'<span class="snippet-token-{m.lastgroup}">{_esc(m.group())}</span>')
+        pos = m.end()
+    out.append(_esc(src[pos:]))
+    return "".join(out)
+
+
+# The code cards of "Show me the code". Keys and APIs are checked against the JeKa docs and sources (~/IdeaProjects/jeka):
+# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkPostInit, JkDep, JkPropValue, JkGit.getCurrentCommit,
+# JkPathFile.write, JkCompileLayout.resolveClassDir, postCompileActions.append (core/src/main/java). Library versions are
+# the latest on Maven Central when written (Gson 2.15.0, Flyway 13.15.0, PostgreSQL driver 42.7.15).
+PROPS_EXAMPLE = """# JeKa and the JDK are downloaded on the fly if missing
+jeka.version=0.11.82
+jeka.java.version=25
+
+# plugins, by their Maven coordinates
+jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
+
+# activate KBeans, then set their fields
+@springboot=on
+@jacoco=on
+@project.gitVersioning.enable=true
+@docker.jvmBaseImage=amazoncorretto:25
+
+# add the OpenTelemetry agent to the Docker image
+@docker.jvmAgents.otel.coordinate=\\
+    io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0
+@docker.jvmAgents.otel.optionLine=\\
+    -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp"""
+
+CUSTOM_EXAMPLE = """@JkDep("com.google.code.gson:gson:2.15.0")
+class Custom extends KBean {
+
+    @JkPostInit(required = true)
+    private void postInit(ProjectKBean projectKBean) {
+        JkProject project = projectKBean.project;
+        project.compilation.postCompileActions.append(
+                "build-info", () -> buildInfo(project));
+    }
+
+    // Writes build-info.json among the compiled classes
+    private void buildInfo(JkProject project) {
+        Map<String, String> info = Map.of(
+                "version", project.getVersion().toString(),
+                "commit", JkGit.of().getCurrentCommit(),
+                "builtAt", Instant.now().toString());
+        Path classDir = project.compilation.layout
+                .resolveClassDir();
+        JkPathFile.of(classDir.resolve("build-info.json"))
+                .write(new Gson().toJson(info));
+    }
+}"""
+
+COMMAND_EXAMPLE = """@JkDep("org.flywaydb:flyway-database-postgresql:13.15.0")
+@JkDep("org.postgresql:postgresql:42.7.15")
+class Db extends KBean {
+
+    @JkPropValue("DB_URL")
+    public String url = "jdbc:postgresql://localhost/app";
+
+    @JkPropValue("DB_PASSWORD")
+    public String password;
+
+    @JkDoc("Applies the pending SQL migrations")
+    public void migrate() {
+        Flyway.configure()
+                .dataSource(url, "app", password)
+                .locations("filesystem:db/migration")
+                .load()
+                .migrate();
+    }
+}"""
+
+for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE):
+    _long = [l for l in _ex.split("\n") if len(l) > 66]
+    assert not _long, f"lines too long for a code card: {_long}"
+
+_DEPS = next(s for s in SNIPPETS if s["title"] == "Dependencies Declaration")
+CODE_CARDS = [
+    dict(file="jeka.properties", title="Build Configuration",
+         legend="Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.",
+         note="A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: "
+              "<code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the "
+              "<code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.",
+         code=_props(PROPS_EXAMPLE)),
+    dict(file="jeka.project.deps", title=_DEPS["title"], legend=_DEPS["legend"], note=_DEPS.get("note"),
+         code=_DEPS["code"]),
+    dict(file="jeka-src/Custom.java", title="Your Logic in the Build",
+         legend="Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on "
+                "the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version, "
+                "the Git commit and the build time.",
+         code=_java(CUSTOM_EXAMPLE)),
+    dict(file="jeka-src/Db.java", title="Your Own Commands",
+         legend="Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. "
+                "<code>@JkPropValue</code> reads settings from properties or environment variables, as the database "
+                "password here. No plugin to write or publish: JeKa compiles <code>jeka-src</code> for you.",
+         code=_java(COMMAND_EXAMPLE)),
+]
 
 
 # The complete build files of the benchmark's Spring Boot app (jeka-dev/benchmark-jeka-maven-gradle, measured
@@ -480,9 +605,9 @@ def bold():
         f'<div class="pillar p{i}"><span class="n">0{i + 1}</span><i class="bi {p["icon"]}"></i><h3>{p["title"]}</h3><p>{p["text"]}</p></div>'
         for i, p in enumerate(PILLARS))
     cards = "\n            ".join(f"""<article class="code-card">
-                <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p>{f'<p class="note">{s["note"]}</p>' if "note" in s else ""}</header>
+                <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p>{f'<p class="note">{s["note"]}</p>' if s.get("note") else ""}</header>
                 {code(s["code"])}
-            </article>""" for s in SNIPPETS)
+            </article>""" for s in CODE_CARDS)
 
     def bench_card(b):
         top = max(v for _, v, _ in b["rows"])
