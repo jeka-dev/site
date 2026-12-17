@@ -157,7 +157,8 @@ _DEPS = next(s for s in SNIPPETS if s["title"] == "Dependencies Declaration")
 CODE_CARDS = [
     dict(file="jeka.properties", title="Build Configuration",
          legend="Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.",
-         note="A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: "
+         note="A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: a Java class whose "
+              "public fields are settings and whose public methods are commands. "
               "<code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the "
               "<code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.",
          code=_props(PROPS_EXAMPLE)),
@@ -205,7 +206,7 @@ SUBTITLE = "Configure with properties. Customize with Java."
 QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
 BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
 
-NAV = [("Github", "https://github.com/jeka-dev/jeka", True),
+NAV = [("GitHub", "https://github.com/jeka-dev/jeka", True),
        ("Demo", "#demo", False),
        ("Examples", "https://jeka-dev.github.io/jeka/examples/", True),
        ("Documentation", "https://jeka-dev.github.io/jeka", True)]
@@ -219,15 +220,17 @@ PILLARS = [
          tags=["Zero-config", "Properties", "Pure Java"]),
     dict(icon="bi-robot", title="Made for CI runners and AI agents",
          text="JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds "
-              "with nothing preinstalled. Agents don't guess: the help is navigable, from <code>jeka --help</code> to "
-              "<code>jeka --doc</code> and each KBean's <code>--doc</code>, for the installed version. And they read little: about 2.3k tokens of output per test loop, against 4.2k for "
+              "with nothing preinstalled. The help is navigable, from <code>jeka --help</code> to "
+              "<code>jeka --doc</code> and each KBean's <code>--doc</code>, and documents the installed version: agents "
+              "read the real API instead of recalling it. And they read little: about 2.3k tokens of output per test loop, against 4.2k for "
               f'Gradle and 253k for Maven (<a href="{BENCH_URL}#agent">benchmark</a>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-git", title="Ship from source, no binaries",
          text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
               "clones and builds it on the first run, with the JDK it needs, then reuses the build. "
               "<code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native "
-              "executable, and <code>app: update</code> keeps it current: a package manager for source code.",
+              "executable, and <code>app: update</code> keeps it current. Repositories outside "
+              "<code>jeka-dev</code> run only once you've trusted them.",
          tags=["Run from Git", "app: install", "Native"]),
     dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
          text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
@@ -302,7 +305,7 @@ def head(title_suffix, fonts, css):
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>JeKa : {TITLE} ({title_suffix})</title>
+    <title>JeKa : {TITLE}</title>
     <meta name="description" content="JeKa, the build tool that speaks Java. Drop XML and DSLs: configure with properties, customize with Java.">
     <meta property="og:image" content="https://jeka.dev/img/site-screenshot.png">
     <link rel="shortcut icon" href="img/plain-logo.svg">
@@ -344,7 +347,7 @@ def footer(cls):
     return f"""<footer class="{cls}">
     <div class="wrap footer-grid">
         <div>
-            <a class="footer-brand" href="#"><img src="img/Icon_app.png" alt=""> Jeka.dev</a>
+            <a class="footer-brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
             <p><img alt="Maven Central" src="https://img.shields.io/maven-central/v/dev.jeka/jeka-core.svg?label=Latest+Version&amp;color=34D058"></p>
             <p class="social">
                 <a href="mailto:support@jeka.dev" aria-label="Email"><i class="bi bi-envelope"></i></a>
@@ -356,16 +359,16 @@ def footer(cls):
         </div>
         <div>
             <h4>Links</h4>
-            <a href="https://github.com/jeka-dev/jeka">Github</a>
+            <a href="https://github.com/jeka-dev/jeka">GitHub</a>
             <a href="https://www.youtube.com/@JeKaBuildTool">Videos</a>
             <a href="https://jeka-dev.github.io/jeka">Documentation</a>
             <a href="https://jeka-dev.github.io/jeka/examples/">Examples</a>
         </div>
         <div>
             <h4>Need help?</h4>
-            <a href="https://github.com/jeka-dev/jeka/issues">Github Issues</a>
-            <a href="https://github.com/orgs/jeka-dev/discussions">Github Discussion</a>
-            <a href="https://jeka-dev.github.io/jeka/faq/">FAQ's</a>
+            <a href="https://github.com/jeka-dev/jeka/issues">GitHub Issues</a>
+            <a href="https://github.com/orgs/jeka-dev/discussions">GitHub Discussions</a>
+            <a href="https://jeka-dev.github.io/jeka/faq/">FAQ</a>
         </div>
         <div>
             <h4>Contributing to JeKa</h4>
@@ -422,6 +425,15 @@ DEMO_JS = """<script>
         }, { threshold: 0.35 }).observe(section);
     }
 })();
+(function () {
+    // A code block wider than its card fades out on the right until scrolled to the end: on a phone, it shows that
+    // the lines go on.
+    var blocks = document.querySelectorAll('pre.code');
+    function update(pre) { pre.classList.toggle('more', pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 2); }
+    blocks.forEach(function (pre) { pre.addEventListener('scroll', function () { update(pre); }, { passive: true }); });
+    function all() { blocks.forEach(update); }
+    all(); window.addEventListener('resize', all);
+})();
 </script>"""
 
 MENU_JS = """<script>
@@ -448,6 +460,7 @@ body{margin:0;overflow-x:hidden}
 img{max-width:100%}
 a{color:inherit}
 .wrap{max-width:var(--maxw,1120px);margin:0 auto;padding:0 24px}
+pre.code.more{-webkit-mask-image:linear-gradient(to left,transparent,#000 56px);mask-image:linear-gradient(to left,transparent,#000 56px)}
 pre.code{margin:0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;tab-size:4}
 pre.code code{font-family:inherit;white-space:pre}
 figure{margin:0}
@@ -601,7 +614,9 @@ footer a:hover{color:#fff}
  nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
- .demo .sec-sub code{white-space:normal}}
+ .demo .sec-sub code{white-space:normal}
+ pre.code{font-size:11.5px}.card-code pre.code{padding:14px 14px}.code-card pre.code{padding:16px 16px}
+ .demo-tabs{gap:2px;padding:4px}.demo-tabs button{padding:9px 13px;font-size:14px}.tab-ico{display:none}}
 """
 
 
@@ -670,14 +685,14 @@ def bold():
         <h2 class="sec-title">See it run.</h2>
         <div class="demo-tabs" role="tablist" aria-label="Demos">
             <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">A real build</button>
-            <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false">&#9654; Docker &amp; native</button>
-            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false">&#9654; Run from Git</button>
+            <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false"><span class="tab-ico">&#9654; </span>Docker &amp; native</button>
+            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false"><span class="tab-ico">&#9654; </span>Run from Git</button>
         </div>
         <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
             <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
                 265 source files, 24,944 tests, from clean to JAR, in real time.</p>
             <div class="demo-frame">
-                <video class="demo-video" width="1578" height="1052" poster="assets/screencasts/jeka-poster.webp"
+                <video class="demo-video" width="1746" height="1052" poster="assets/screencasts/jeka-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
                     <source src="assets/screencasts/jeka.mp4" type="video/mp4">
                 </video>
@@ -688,7 +703,7 @@ def bold():
                 <code>jeka native: compile</code> turns it into a native executable, with the GraalVM it needs;
                 <code>jeka docker: buildNative</code> ships it as a native image.</p>
             <div class="demo-frame">
-                <video class="demo-video" width="1577" height="1130" poster="assets/screencasts/docker-native-poster.webp"
+                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/docker-native-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka docker: build makes the Docker image of a Spring Boot app, which starts in about a second; jeka native: compile makes a native executable, and jeka docker: buildNative a native image, both starting in under a tenth of a second.">
                     <source src="assets/screencasts/docker-native.mp4" type="video/mp4">
                 </video>
@@ -699,7 +714,7 @@ def bold():
                 the JDK it needs. Run it in a Docker container instead, install it as a command on your PATH, or share it
                 in a catalog.</p>
             <div class="demo-frame">
-                <video class="demo-video" width="1577" height="1130" poster="assets/screencasts/run-from-git-poster.webp"
+                <video class="demo-video" width="1744" height="1130" poster="assets/screencasts/run-from-git-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, then through a shorthand and in a Docker container; jeka app: install puts it on the PATH, used with fortune; kill8 is installed from a catalog and frees a port.">
                     <source src="assets/screencasts/run-from-git.mp4" type="video/mp4">
                 </video>

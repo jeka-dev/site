@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>JeKa : The build tool that speaks Java (bold)</title>
+    <title>JeKa : The build tool that speaks Java</title>
     <meta name="description" content="JeKa, the build tool that speaks Java. Drop XML and DSLs: configure with properties, customize with Java.">
     <meta property="og:image" content="https://jeka.dev/img/site-screenshot.png">
     <link rel="shortcut icon" href="img/plain-logo.svg">
@@ -18,6 +18,7 @@ body{margin:0;overflow-x:hidden}
 img{max-width:100%}
 a{color:inherit}
 .wrap{max-width:var(--maxw,1120px);margin:0 auto;padding:0 24px}
+pre.code.more{-webkit-mask-image:linear-gradient(to left,transparent,#000 56px);mask-image:linear-gradient(to left,transparent,#000 56px)}
 pre.code{margin:0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;tab-size:4}
 pre.code code{font-family:inherit;white-space:pre}
 figure{margin:0}
@@ -162,7 +163,9 @@ footer a:hover{color:#fff}
  nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
- .demo .sec-sub code{white-space:normal}}
+ .demo .sec-sub code{white-space:normal}
+ pre.code{font-size:11.5px}.card-code pre.code{padding:14px 14px}.code-card pre.code{padding:16px 16px}
+ .demo-tabs{gap:2px;padding:4px}.demo-tabs button{padding:9px 13px;font-size:14px}.tab-ico{display:none}}
 </style>
 </head>
 <body>
@@ -171,7 +174,7 @@ footer a:hover{color:#fff}
         <a class="brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
         <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
         <nav id="site-nav">
-            <a class="" href="https://github.com/jeka-dev/jeka" target="_blank" rel="noopener">Github</a>
+            <a class="" href="https://github.com/jeka-dev/jeka" target="_blank" rel="noopener">GitHub</a>
             <a class="" href="#demo">Demo</a>
             <a class="" href="https://jeka-dev.github.io/jeka/examples/" target="_blank" rel="noopener">Examples</a>
             <a class="" href="https://jeka-dev.github.io/jeka" target="_blank" rel="noopener">Documentation</a>
@@ -225,14 +228,14 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <h2 class="sec-title">See it run.</h2>
         <div class="demo-tabs" role="tablist" aria-label="Demos">
             <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">A real build</button>
-            <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false">&#9654; Docker &amp; native</button>
-            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false">&#9654; Run from Git</button>
+            <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false"><span class="tab-ico">&#9654; </span>Docker &amp; native</button>
+            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false"><span class="tab-ico">&#9654; </span>Run from Git</button>
         </div>
         <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
             <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
                 265 source files, 24,944 tests, from clean to JAR, in real time.</p>
             <div class="demo-frame">
-                <video class="demo-video" width="1578" height="1052" poster="assets/screencasts/jeka-poster.webp"
+                <video class="demo-video" width="1746" height="1052" poster="assets/screencasts/jeka-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
                     <source src="assets/screencasts/jeka.mp4" type="video/mp4">
                 </video>
@@ -243,7 +246,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
                 <code>jeka native: compile</code> turns it into a native executable, with the GraalVM it needs;
                 <code>jeka docker: buildNative</code> ships it as a native image.</p>
             <div class="demo-frame">
-                <video class="demo-video" width="1577" height="1130" poster="assets/screencasts/docker-native-poster.webp"
+                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/docker-native-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka docker: build makes the Docker image of a Spring Boot app, which starts in about a second; jeka native: compile makes a native executable, and jeka docker: buildNative a native image, both starting in under a tenth of a second.">
                     <source src="assets/screencasts/docker-native.mp4" type="video/mp4">
                 </video>
@@ -254,7 +257,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
                 the JDK it needs. Run it in a Docker container instead, install it as a command on your PATH, or share it
                 in a catalog.</p>
             <div class="demo-frame">
-                <video class="demo-video" width="1577" height="1130" poster="assets/screencasts/run-from-git-poster.webp"
+                <video class="demo-video" width="1744" height="1130" poster="assets/screencasts/run-from-git-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, then through a shorthand and in a Docker container; jeka app: install puts it on the PATH, used with fortune; kill8 is installed from a catalog and frees a port.">
                     <source src="assets/screencasts/run-from-git.mp4" type="video/mp4">
                 </video>
@@ -270,8 +273,8 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
         <div class="pillars">
             <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Properties first, Java when you need it</h3><p>Start with zero configuration and tune standard needs in a properties file. When no plugin does what you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent write it: no plugin project to set up, nothing to publish.</p></div>
-            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. Agents don't guess: the help is navigable, from <code>jeka --help</code> to <code>jeka --doc</code> and each KBean's <code>--doc</code>, for the installed version. And they read little: about 2.3k tokens of output per test loop, against 4.2k for Gradle and 253k for Maven (<a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>).</p></div>
-            <div class="pillar p2"><span class="n">03</span><i class="bi bi-git"></i><h3>Ship from source, no binaries</h3><p>Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> clones and builds it on the first run, with the JDK it needs, then reuses the build. <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable, and <code>app: update</code> keeps it current: a package manager for source code.</p></div>
+            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. The help is navigable, from <code>jeka --help</code> to <code>jeka --doc</code> and each KBean's <code>--doc</code>, and documents the installed version: agents read the real API instead of recalling it. And they read little: about 2.3k tokens of output per test loop, against 4.2k for Gradle and 253k for Maven (<a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>).</p></div>
+            <div class="pillar p2"><span class="n">03</span><i class="bi bi-git"></i><h3>Ship from source, no binaries</h3><p>Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> clones and builds it on the first run, with the JDK it needs, then reuses the build. <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable, and <code>app: update</code> keeps it current. Repositories outside <code>jeka-dev</code> run only once you've trusted them.</p></div>
             <div class="pillar p3"><span class="n">04</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
         </div>
     </div>
@@ -283,7 +286,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
         <div class="code-grid">
             <article class="code-card">
-                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.</p><p class="note">A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: <code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the <code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.</p></header>
+                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.</p><p class="note">A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: a Java class whose public fields are settings and whose public methods are commands. <code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the <code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.</p></header>
                 <pre class="code"><code><span class="snippet-token-comment"># JeKa and the JDK are downloaded on the fly if missing</span>
 <span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.11.82</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
@@ -451,7 +454,7 @@ org.projectlombok:lombok</code></pre>
 <footer class="">
     <div class="wrap footer-grid">
         <div>
-            <a class="footer-brand" href="#"><img src="img/Icon_app.png" alt=""> Jeka.dev</a>
+            <a class="footer-brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
             <p><img alt="Maven Central" src="https://img.shields.io/maven-central/v/dev.jeka/jeka-core.svg?label=Latest+Version&amp;color=34D058"></p>
             <p class="social">
                 <a href="mailto:support@jeka.dev" aria-label="Email"><i class="bi bi-envelope"></i></a>
@@ -463,16 +466,16 @@ org.projectlombok:lombok</code></pre>
         </div>
         <div>
             <h4>Links</h4>
-            <a href="https://github.com/jeka-dev/jeka">Github</a>
+            <a href="https://github.com/jeka-dev/jeka">GitHub</a>
             <a href="https://www.youtube.com/@JeKaBuildTool">Videos</a>
             <a href="https://jeka-dev.github.io/jeka">Documentation</a>
             <a href="https://jeka-dev.github.io/jeka/examples/">Examples</a>
         </div>
         <div>
             <h4>Need help?</h4>
-            <a href="https://github.com/jeka-dev/jeka/issues">Github Issues</a>
-            <a href="https://github.com/orgs/jeka-dev/discussions">Github Discussion</a>
-            <a href="https://jeka-dev.github.io/jeka/faq/">FAQ's</a>
+            <a href="https://github.com/jeka-dev/jeka/issues">GitHub Issues</a>
+            <a href="https://github.com/orgs/jeka-dev/discussions">GitHub Discussions</a>
+            <a href="https://jeka-dev.github.io/jeka/faq/">FAQ</a>
         </div>
         <div>
             <h4>Contributing to JeKa</h4>
@@ -541,6 +544,15 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
             if (visible) playActive(false); else { var v = activeVideo(); if (v) v.pause(); }
         }, { threshold: 0.35 }).observe(section);
     }
+})();
+(function () {
+    // A code block wider than its card fades out on the right until scrolled to the end: on a phone, it shows that
+    // the lines go on.
+    var blocks = document.querySelectorAll('pre.code');
+    function update(pre) { pre.classList.toggle('more', pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 2); }
+    blocks.forEach(function (pre) { pre.addEventListener('scroll', function () { update(pre); }, { passive: true }); });
+    function all() { blocks.forEach(update); }
+    all(); window.addEventListener('resize', all);
 })();
 </script>
 </body>

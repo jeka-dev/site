@@ -8,6 +8,8 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 BLANK_BEFORE_COMMENT=1
+# No Docker CLI hints: stopping the container on purpose would end with "What's next: Debug this container error..."
+export DOCKER_CLI_HINTS=false
 
 native_run() {
   # Stop the app, unseen, 2 seconds after its process appears (whatever the typing takes)
@@ -24,7 +26,7 @@ run_raw "jeka docker: build"
 # Stop the container, unseen, once it has started
 (until docker logs taskboard 2>/dev/null | grep -q 'Started '; do sleep 0.5; done; sleep 1; docker stop taskboard > /dev/null 2>&1) &
 comment "Run the image: only the startup line is shown"
-run "docker run --rm --name taskboard -p 8080:8080 taskboard:latest | grep -o \"Started .* seconds\""
+run "docker run --rm --name taskboard taskboard | grep -o \"Started .* seconds\""
 
 # render.sh plays the part from a comment containing "(sped up <n>x)" to the next comment <n> times faster
 comment "Or compile it to a native executable: GraalVM is fetched for you (sped up 10x)"
@@ -43,5 +45,5 @@ run_raw "jeka docker: buildNative"
 # Stop the container, unseen, once it has started
 (until docker logs taskboard-native 2>/dev/null | grep -q 'Started '; do sleep 0.5; done; sleep 1; docker stop taskboard-native > /dev/null 2>&1) &
 comment "The native image starts in milliseconds too"
-run "docker run --rm --name taskboard-native -p 8080:8080 native-taskboard:latest | grep -o \"Started .* seconds\""
+run "docker run --rm --name taskboard-native native-taskboard | grep -o \"Started .* seconds\""
 sleep 2

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Renders an asciinema cast into a GIF in the style of assets/screencasts/jeka.gif: GitHub Dark colors, JetBrains Mono,
 # drawn at twice the size (sharp on high-density screens), in a square dark window with the three buttons.
-# Usage: [PROJECT_DIR=<folder to show as ~/name>] [END_PAUSE=<seconds on the last frame, default 8>] render.sh <cast> <jeka-user-home-to-hide> <out.gif> [cols] [rows]
+# Options (environment): PROJECT_DIR=<folder to show as ~/name>, END_PAUSE=<seconds on the last frame, default 8>,
+# POSTER_AT=<second of the video to use as start image, default: the last frame>.
+# Usage: render.sh <cast> <jeka-user-home-to-hide> <out.gif> [cols] [rows]
 
 set -euo pipefail
-CAST="$1"; HIDE="$2"; OUT="$3"; COLS="${4:-90}"; ROWS="${5:-26}"
+CAST="$1"; HIDE="$2"; OUT="$3"; COLS="${4:-100}"; ROWS="${5:-26}"
 WORK="$(mktemp -d "$(dirname "$CAST")/render.XXXX")"
 SCALE=2; FONT_SIZE=14; FPS=25
 TERM_BG="0d1117"
@@ -13,9 +15,9 @@ FONT_DIR="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/lib/fonts"
 font_args=(); [ -f "$FONT_DIR/JetBrainsMono-Regular.ttf" ] && font_args=(--font-dir "$FONT_DIR")
 
 # Show the default ~/.jeka instead of the isolated JeKa home used for the recording; hide the cursor.
-python3 -I - "$CAST" "$WORK/display.cast" "$HIDE" <<'EOF'
+python3 -I - "$CAST" "$WORK/display.cast" "$HIDE" "$COLS" <<'EOF'
 import json, os, re, sys
-src, dst, hide = sys.argv[1:4]
+src, dst, hide, cols = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 lines = open(src, encoding="utf-8").read().splitlines()
 events = [json.loads(l) for l in lines[1:] if l]
 def wrapped(path):
@@ -32,22 +34,31 @@ for e in events:
     else:
         merged.append(e)
 events = merged
+SGR = re.compile(r"\x1b\[[0-9;]*m")
+def unwrap_paths(text):
+    """Joins the lines JeKa cut inside a path: a full-width line whose last word is a path, followed by its
+    continuation (indentation, then the rest). A line shorter than the terminal ended for real: kept as is."""
+    out, last_full = [], False  # last_full: the last physical line of out[-1] was cut inside a path
+    for line in re.split(r"(?<=\n)", text):
+        cont = re.match(r"(?:\x1b\[[0-9;]*m)*[ \t]+(?=[^\s\x1b])", line)
+        if out and last_full and cont:
+            # drop the color codes around the break, so that the path is in one piece for the substitutions
+            out[-1] = re.sub(r"(?:\x1b\[[0-9;]*m)*\r?\n\Z", "", out[-1]) + line[cont.end():]
+        else:
+            out.append(line)
+        visible = SGR.sub("", line.rstrip("\r\n"))
+        last_full = (line.endswith("\n") and len(visible) == cols and "\r" not in visible
+                     and "/" in visible.split(" ")[-1])
+    return "".join(out)
 for e in events:
     if e[1] == "o":
+        e[2] = unwrap_paths(e[2])
         # PROJECT_DIR (optional): the project folder of the recording, shown as ~/<its name>
         if pdir:
             e[2] = re.sub(r"(?:file://)?" + wrapped(pdir), "~/" + os.path.basename(pdir), e[2])
         # also when JeKa prints it as a path relative to the current directory (../../../..<hide>)
         e[2] = re.sub(r"(?:\.\./)*\.\." + wrapped(hide), "~/.jeka", e[2])
         e[2] = re.sub(wrapped(hide), "~/.jeka", e[2])
-        # the shortened path no longer needs the line breaks JeKa put in the long one: join its pieces again
-        for short in ("~/.jeka", "~/" + os.path.basename(pdir) if pdir else None):
-            if short:
-                joined = None
-                while joined != e[2]:  # one break per pass: repeat for a path wrapped several times
-                    joined = e[2]
-                    e[2] = re.sub(r"(" + re.escape(short) + r"/[^\s\x1b]*)(?:\x1b\[[0-9;]*m)*\r?\n"
-                                  r"(?:\x1b\[[0-9;]*m)*[ \t]*(?=[^\s\x1b])", r"\1", e[2])
         e[2] = (e[2].replace("$JEKA_USER_HOME", "~/.jeka")
                 .replace("⏱️", "◷").replace("⏱", "◷").replace("\x1b[?25h", ""))
 # Speed up the parts announced by a comment containing "(sped up <n>x)", until the next comment
@@ -90,10 +101,18 @@ ffmpeg -v error -y -loop 1 -i "$WORK/window.png" -i "$WORK/term.gif" \
 gifsicle -O3 --lossy=20 "$OUT" -o "$OUT"
 # The page plays videos (lighter, with controls and a start image); the GIF stays for the READMEs.
 BASE="${OUT%.gif}"
-ffmpeg -v error -y -i "$OUT" -movflags +faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+# ffmpeg shows the GIF's last frame for an instant only: pad it, then cut at the GIF's length, to keep the end pause.
+GIF_DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
+ffmpeg -v error -y -i "$OUT" -movflags +faststart -pix_fmt yuv420p \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=$FPS,tpad=stop_mode=clone:stop_duration=30" -t "$GIF_DURATION" \
   -c:v libx264 -crf 32 -preset slow -tune animation -an "$BASE.mp4"
-LAST=$(gifsicle -I "$OUT" | head -1 | awk '{print $3}')
-gifsicle --unoptimize "$OUT" "#$((LAST - 1))" > "$WORK/last.gif"
-magick "$WORK/last.gif" -quality 90 "$BASE-poster.webp"   # start image: the end of the demo, results visible
+if [ -n "${POSTER_AT:-}" ]; then   # start image: a chosen moment
+  ffmpeg -v error -y -ss "$POSTER_AT" -i "$BASE.mp4" -frames:v 1 "$WORK/poster.png"
+  magick "$WORK/poster.png" -quality 90 "$BASE-poster.webp"
+else                               # start image: the end of the demo, results visible
+  LAST=$(gifsicle -I "$OUT" | head -1 | awk '{print $3}')
+  gifsicle --unoptimize "$OUT" "#$((LAST - 1))" > "$WORK/last.gif"
+  magick "$WORK/last.gif" -quality 90 "$BASE-poster.webp"
+fi
 rm -rf "$WORK"
 echo "$OUT: $(magick identify -format '%wx%h' "$OUT[0]"), $(wc -c < "$OUT") bytes; $BASE.mp4: $(wc -c < "$BASE.mp4") bytes; $BASE-poster.webp"
