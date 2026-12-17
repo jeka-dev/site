@@ -40,9 +40,9 @@ PROJECT_DIR=$PWD bash <this repo>/tools/screencast/render.sh docker.cast "$JEKA_
 export JEKA_USER_HOME=$(mktemp -d)
 asciinema rec --overwrite --cols 100 --rows 26 \
     --command "env jeka.distrib.location=<jeka repo>/core/jeka-output/distrib bash tools/screencast/run-from-git.sh" run.cast
-# POSTER_AT: the start image shows fortune | cowsay (about 66 s in), not the catalog at the end; check it after a
+# POSTER_AT: the start image shows fortune | cowsay (about 69 s in), not the catalog at the end; check it after a
 # new recording
-POSTER_AT=66 bash tools/screencast/render.sh run.cast "$JEKA_USER_HOME" assets/screencasts/run-from-git.gif 100 26
+POSTER_AT=69 bash tools/screencast/render.sh run.cast "$JEKA_USER_HOME" assets/screencasts/run-from-git.gif 100 26
 ```
 
 `jeka.gif` (the build demo) comes from `race/record.sh` of the Commons Lang benchmark repository, with the same style:

@@ -5,6 +5,7 @@
 
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+BLANK_BEFORE_COMMENT=1
 # Commands greyed by run_quiet run in a pseudo-terminal, where JeKa animates its progress lines; once filtered, their
 # cursor moves would erase other lines. Turn the animations off for every jeka command, in the isolated JeKa home.
 echo 'jeka.cmd._append=-la=false' >> "$JEKA_USER_HOME/global.properties"
