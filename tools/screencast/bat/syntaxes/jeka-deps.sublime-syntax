@@ -1,0 +1,16 @@
+%YAML 1.2
+---
+# Syntax of jeka.project.deps for bat (springboot-nodejs demo): sections, comments, and coordinates whose version,
+# the last part of group:artifact[:classifier]:version[@type], gets its own scope.
+name: JeKa deps
+file_extensions: [deps]
+scope: source.jeka-deps
+contexts:
+  main:
+    - match: '^\s*#.*$'
+      scope: comment.line.jeka-deps
+    - match: '^\s*\[[^\]]*\]'
+      scope: entity.name.section.jeka-deps
+    - match: '^(\s*[^:\s#\[]+:[^:\s]+(?::[^:\s]+)*):([^:\s@]+)'
+      captures:
+        2: constant.other.version.jeka-deps

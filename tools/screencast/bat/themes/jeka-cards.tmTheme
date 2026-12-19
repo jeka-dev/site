@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bat theme for the build files shown in the springboot-nodejs demo: property names orange, values green, comments
+     muted italic; in jeka.project.deps (syntaxes/jeka-deps.sublime-syntax), sections orange, coordinates in the
+     text color and their version green. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>name</key><string>jeka-cards</string>
+    <key>settings</key>
+    <array>
+        <dict><key>settings</key><dict>
+            <key>background</key><string>#0d1117</string>
+            <key>foreground</key><string>#e9e6ff</string>
+        </dict></dict>
+        <dict><key>scope</key><string>comment, punctuation.definition.comment</string>
+            <key>settings</key><dict><key>foreground</key><string>#8580ad</string><key>fontStyle</key><string>italic</string></dict></dict>
+        <dict><key>scope</key><string>entity.name.section, meta.section, punctuation.definition.section, meta.tag.section</string>
+            <key>settings</key><dict><key>foreground</key><string>#ffb35c</string></dict></dict>
+        <dict><key>scope</key><string>keyword, support, entity.name, variable, meta.mapping.key, string.unquoted.key</string>
+            <key>settings</key><dict><key>foreground</key><string>#ffb35c</string></dict></dict>
+        <dict><key>scope</key><string>string, constant, meta.value</string>
+            <key>settings</key><dict><key>foreground</key><string>#74d68a</string></dict></dict>
+        <dict><key>scope</key><string>punctuation.separator, keyword.operator</string>
+            <key>settings</key><dict><key>foreground</key><string>#e9e6ff</string></dict></dict>
+    </array>
+</dict>
+</plist>

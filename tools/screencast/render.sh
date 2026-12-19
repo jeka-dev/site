@@ -2,7 +2,8 @@
 # Renders an asciinema cast into a GIF in the style of assets/screencasts/jeka.gif: GitHub Dark colors, JetBrains Mono,
 # drawn at twice the size (sharp on high-density screens), in a square dark window with the three buttons.
 # Options (environment): PROJECT_DIR=<folder to show as ~/name>, END_PAUSE=<seconds on the last frame, default 8>,
-# POSTER_AT=<second of the video to use as start image, default: the last frame>.
+# POSTER_AT=<second of the video to use as start image, default: the last frame>, DROP_BLOCK=<regex of output to
+# remove, see below>.
 # Usage: render.sh <cast> <jeka-user-home-to-hide> <out.gif> [cols] [rows]
 
 set -euo pipefail
@@ -50,6 +51,23 @@ def unwrap_paths(text):
         last_full = (line.endswith("\n") and len(visible) == cols and "\r" not in visible
                      and "/" in visible.split(" ")[-1])
     return "".join(out)
+# DROP_BLOCK: a regex (dot matches newlines) of output to remove, for JeKa logs that should not be shown; the README
+# says which ones and why. It applies to the whole output, since one log entry, or its indent, can span several events.
+drop_block = os.environ.get("DROP_BLOCK")
+if drop_block:
+    outs = [e for e in events if e[1] == "o"]
+    text = "".join(e[2] for e in outs)
+    keep = bytearray(b"\1") * len(text)
+    dropped = 0
+    for m in re.finditer(drop_block, text, flags=re.S | re.M):
+        keep[m.start():m.end()] = bytes(m.end() - m.start())
+        dropped += 1
+    assert dropped, "DROP_BLOCK matched nothing"
+    pos = 0
+    for e in outs:
+        n = len(e[2])
+        e[2] = "".join(c for c, k in zip(e[2], keep[pos:pos + n]) if k)
+        pos += n
 for e in events:
     if e[1] == "o":
         e[2] = unwrap_paths(e[2])

@@ -613,7 +613,7 @@ footer a:hover{color:#fff}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
  .demo .sec-sub code{white-space:normal}
  pre.code{font-size:11.5px}.card-code pre.code{padding:14px 14px}.code-card pre.code{padding:16px 16px}
- .demo-tabs{gap:2px;padding:4px}.demo-tabs button{padding:9px 13px;font-size:14px}.tab-ico{display:none}}
+ .demo-tabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;border-radius:22px}.demo-tabs button{padding:9px 10px;font-size:14px}.tab-ico{display:none}}
 """
 
 
@@ -682,6 +682,7 @@ def bold():
         <h2 class="sec-title">See it run.</h2>
         <div class="demo-tabs" role="tablist" aria-label="Demos">
             <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">A real build</button>
+            <button type="button" role="tab" id="tab-web" aria-controls="pane-web" aria-selected="false"><span class="tab-ico">&#9654; </span>Spring Boot + Node.js</button>
             <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false"><span class="tab-ico">&#9654; </span>Docker &amp; native</button>
             <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false"><span class="tab-ico">&#9654; </span>Run from Git</button>
         </div>
@@ -692,6 +693,17 @@ def bold():
                 <video class="demo-video" width="1746" height="1052" poster="assets/screencasts/jeka-poster.webp"
                        muted loop playsinline controls preload="none" aria-label="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
                     <source src="assets/screencasts/jeka.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <div class="demo-pane" id="pane-web" role="tabpanel" aria-labelledby="tab-web">
+            <p class="sec-sub">A Spring Boot 4 app with an Angular front end, configured by two files.
+                <code>jeka project: test pack --duration</code> fetches the JDK and Node.js, runs the Java and Angular tests and packs
+                both into one JAR; <code>jeka -p</code> runs it.</p>
+            <div class="demo-frame">
+                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/springboot-nodejs-poster.webp"
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders and JeKa files (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR; jeka -p starts it, and it serves both its REST API and the Angular page.">
+                    <source src="assets/screencasts/springboot-nodejs.mp4" type="video/mp4">
                 </video>
             </div>
         </div>

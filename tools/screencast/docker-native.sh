@@ -22,7 +22,7 @@ if [ "${NATIVE_RUN_ONLY:-}" = 1 ]; then native_run; sleep 2; exit 0; fi
 
 clear
 comment "A Spring Boot 4 app: build its Docker image, no Dockerfile to write"
-run_raw "jeka docker: build"
+run_raw "jeka docker: build --duration"
 # Stop the container, unseen, once it has started
 (until docker logs taskboard 2>/dev/null | grep -q 'Started '; do sleep 0.5; done; sleep 1; docker stop taskboard > /dev/null 2>&1) &
 comment "Run the image: only the startup line is shown"
@@ -30,7 +30,7 @@ run "docker run --rm --name taskboard taskboard | grep -o \"Started .* seconds\"
 
 # render.sh plays the part from a comment containing "(sped up <n>x)" to the next comment <n> times faster
 comment "Or compile it to a native executable: GraalVM is fetched for you (sped up 10x)"
-run_raw "jeka native: compile"
+run_raw "jeka native: compile --duration"
 # macOS checks a new executable on its first launch: launch it once, unseen, so that the run below shows the startup
 # of the app, not this one-time check.
 # SIGTERM: a background process of a non-interactive shell ignores SIGINT.
@@ -41,7 +41,7 @@ native_run
 
 wait_port_free
 comment "Or ship it as a native Docker image (sped up 10x)"
-run_raw "jeka docker: buildNative"
+run_raw "jeka docker: buildNative --duration"
 # Stop the container, unseen, once it has started
 (until docker logs taskboard-native 2>/dev/null | grep -q 'Started '; do sleep 0.5; done; sleep 1; docker stop taskboard-native > /dev/null 2>&1) &
 comment "The native image starts in milliseconds too"
