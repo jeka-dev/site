@@ -43,7 +43,7 @@ def unwrap_paths(text):
         cont = re.match(r"(?:\x1b\[[0-9;]*m)*[ \t]+(?=[^\s\x1b])", line)
         if out and last_full and cont:
             # drop the color codes around the break, so that the path is in one piece for the substitutions
-            out[-1] = re.sub(r"(?:\x1b\[[0-9;]*m)*\r?\n\Z", "", out[-1]) + line[cont.end():]
+            out[-1] = re.sub(r"(?:\x1b\[[0-9;]*m)*\r*\n\Z", "", out[-1]) + line[cont.end():]  # \r\r\n too
         else:
             out.append(line)
         visible = SGR.sub("", line.rstrip("\r\n"))

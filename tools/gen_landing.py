@@ -85,7 +85,7 @@ def _java(src):
 
 # The code cards of "Show me the code". Keys and APIs are checked against the JeKa docs and sources (~/IdeaProjects/jeka):
 # jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkPostInit, JkDep, JkPropValue, JkGit.getCurrentCommit,
-# JkPathFile.write, JkCompileLayout.resolveClassDir, postCompileActions.append (core/src/main/java). Library versions are
+# JkPathFile.write, JkProjectFlatFacade.getClassDir, JkRunnables.append(Runnable...) (core/src/main/java). Library versions are
 # the latest on Maven Central when written (Gson 2.15.0, Flyway 13.15.0, PostgreSQL driver 42.7.15).
 PROPS_EXAMPLE = """# JeKa and the JDK are downloaded on the fly if missing
 jeka.version=0.11.82
@@ -109,23 +109,20 @@ jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
 CUSTOM_EXAMPLE = """@JkDep("com.google.code.gson:gson:2.15.0")
 class Custom extends KBean {
 
+    // Adds a step to the build, run after each compilation
     @JkPostInit(required = true)
     private void postInit(ProjectKBean projectKBean) {
-        JkProject project = projectKBean.project;
-        project.compilation.postCompileActions.append(
-                "build-info", () -> buildInfo(project));
+        projectKBean.project.compilation.postCompileActions
+                .append(() -> writeInfo(projectKBean.project));
     }
 
-    // Writes build-info.json among the compiled classes
-    private void buildInfo(JkProject project) {
-        Map<String, String> info = Map.of(
+    private void writeInfo(JkProject project) {
+        String json = new Gson().toJson(Map.of(
                 "version", project.getVersion().toString(),
-                "commit", JkGit.of().getCurrentCommit(),
-                "builtAt", Instant.now().toString());
-        Path classDir = project.compilation.layout
-                .resolveClassDir();
-        JkPathFile.of(classDir.resolve("build-info.json"))
-                .write(new Gson().toJson(info));
+                "commit", JkGit.of().getCurrentCommit()));
+        Path file = project.flatFacade.getClassDir()
+                .resolve("build-info.json");
+        JkPathFile.of(file).write(json);
     }
 }"""
 
@@ -162,18 +159,18 @@ CODE_CARDS = [
               "<code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the "
               "<code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.",
          code=_props(PROPS_EXAMPLE)),
-    dict(file="jeka.project.deps", title=_DEPS["title"], legend=_DEPS["legend"], note=_DEPS.get("note"),
+    dict(file="jeka.project.deps", title=_DEPS["title"], legend=re.sub(r"\s*<br\s*/?>\s*", " ", _DEPS["legend"]), note=_DEPS.get("note"),
          code=_DEPS["code"]),
-    dict(file="jeka-src/Custom.java", title="Your Logic in the Build",
-         legend="Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on "
-                "the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version, "
-                "the Git commit and the build time.",
-         code=_java(CUSTOM_EXAMPLE)),
     dict(file="jeka-src/Db.java", title="Your Own Commands",
          legend="Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. "
                 "<code>@JkPropValue</code> reads settings from properties or environment variables, as the database "
                 "password here. No plugin to write or publish: JeKa compiles <code>jeka-src</code> for you.",
          code=_java(COMMAND_EXAMPLE)),
+    dict(file="jeka-src/Custom.java", title="Your Logic in the Build",
+         legend="Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on "
+                "the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version "
+                "and the Git commit.",
+         code=_java(CUSTOM_EXAMPLE)),
 ]
 
 
@@ -225,6 +222,11 @@ PILLARS = [
               "read the real API instead of recalling it. And they read little: about 2.3k tokens of output per test loop, against 4.2k for "
               f'Gradle and 253k for Maven (<a href="{BENCH_URL}#agent">benchmark</a>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
+    dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
+         text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
+              "images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, "
+              "JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.",
+         tags=["Native", "Docker", "Apache 2.0"]),
     dict(icon="bi-git", title="Ship from source, no binaries",
          text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
               "clones and builds it on the first run, with the JDK it needs, then reuses the build. "
@@ -232,11 +234,6 @@ PILLARS = [
               "executable, and <code>app: update</code> keeps it current. Repositories outside "
               "<code>jeka-dev</code> run only once you've trusted them.",
          tags=["Run from Git", "app: install", "Native"]),
-    dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
-         text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
-              "images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, "
-              "JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.",
-         tags=["Native", "Docker", "Apache 2.0"]),
 ]
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
@@ -747,7 +744,7 @@ def bold():
 <section id="benchmark">
     <div class="wrap">
         <h2 class="sec-title">Fast from the first command.</h2>
-        <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Gradle and Mill keep their daemon running. Shorter bars are better.</p>
+        <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Cold runs start on a fresh machine with no daemon running: Gradle and Mill start theirs within the measured time. Warm runs keep their daemons alive. Shorter bars are better.</p>
         <div class="bench">
             {bench}
         </div>

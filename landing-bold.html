@@ -274,8 +274,8 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <div class="pillars">
             <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Properties first, Java when you need it</h3><p>Start with zero configuration and tune standard needs in a properties file. When no plugin does what you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent write it: no plugin project to set up, nothing to publish.</p></div>
             <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. The help is navigable, from <code>jeka --help</code> to <code>jeka --doc</code> and each KBean's <code>--doc</code>, and documents the installed version: agents read the real API instead of recalling it. And they read little: about 2.3k tokens of output per test loop, against 4.2k for Gradle and 253k for Maven (<a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>).</p></div>
-            <div class="pillar p2"><span class="n">03</span><i class="bi bi-git"></i><h3>Ship from source, no binaries</h3><p>Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> clones and builds it on the first run, with the JDK it needs, then reuses the build. <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable, and <code>app: update</code> keeps it current. Repositories outside <code>jeka-dev</code> run only once you've trusted them.</p></div>
-            <div class="pillar p3"><span class="n">04</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
+            <div class="pillar p2"><span class="n">03</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
+            <div class="pillar p3"><span class="n">04</span><i class="bi bi-git"></i><h3>Ship from source, no binaries</h3><p>Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> clones and builds it on the first run, with the JDK it needs, then reuses the build. <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable, and <code>app: update</code> keeps it current. Repositories outside <code>jeka-dev</code> run only once you've trusted them.</p></div>
         </div>
     </div>
 </section>
@@ -307,7 +307,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
 <span class="snippet-token-value">    -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp</span></code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka.project.deps</span><h3>Dependencies Declaration</h3><p>Declare dependencies in a specific place for better clarity <br/>and separation of concerns.</p><p class="note"><code>[version]</code> pins versions: <code>*</code> covers a whole group and <code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a transitive dependency.</p></header>
+                <header><span class="fname">jeka.project.deps</span><h3>Dependencies Declaration</h3><p>Declare dependencies in a specific place for better clarity and separation of concerns.</p><p class="note"><code>[version]</code> pins versions: <code>*</code> covers a whole group and <code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a transitive dependency.</p></header>
                 <pre class="code"><code><span class="snippet-token-version">[version]</span>
 org.springframework.boot:spring-boot-dependencies:<span class="snippet-token-version">4.2.0@pom</span>
 org.projectlombok:*:<span class="snippet-token-version">1.18.44</span>
@@ -331,31 +331,6 @@ org.springframework.boot:spring-boot-starter-webmvc-test
 org.projectlombok:lombok</code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka-src/Custom.java</span><h3>Your Logic in the Build</h3><p>Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version, the Git commit and the build time.</p></header>
-                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.15.0"</span>)
-<span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
-
-    <span class="snippet-token-annotation">@JkPostInit</span>(required = <span class="snippet-token-type">true</span>)
-    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
-        JkProject project = projectKBean.project;
-        project.compilation.postCompileActions.<span class="snippet-token-method">append</span>(
-                <span class="snippet-token-string">"build-info"</span>, () -&gt; <span class="snippet-token-method">buildInfo</span>(project));
-    }
-
-    <span class="snippet-token-comment">// Writes build-info.json among the compiled classes</span>
-    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">buildInfo</span>(JkProject project) {
-        Map&lt;String, String&gt; info = Map.<span class="snippet-token-method">of</span>(
-                <span class="snippet-token-string">"version"</span>, project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">toString</span>(),
-                <span class="snippet-token-string">"commit"</span>, JkGit.<span class="snippet-token-method">of</span>().<span class="snippet-token-method">getCurrentCommit</span>(),
-                <span class="snippet-token-string">"builtAt"</span>, Instant.<span class="snippet-token-method">now</span>().<span class="snippet-token-method">toString</span>());
-        Path classDir = project.compilation.layout
-                .<span class="snippet-token-method">resolveClassDir</span>();
-        JkPathFile.<span class="snippet-token-method">of</span>(classDir.<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"build-info.json"</span>))
-                .<span class="snippet-token-method">write</span>(<span class="snippet-token-type">new</span> Gson().<span class="snippet-token-method">toJson</span>(info));
-    }
-}</code></pre>
-            </article>
-            <article class="code-card">
                 <header><span class="fname">jeka-src/Db.java</span><h3>Your Own Commands</h3><p>Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. <code>@JkPropValue</code> reads settings from properties or environment variables, as the database password here. No plugin to write or publish: JeKa compiles <code>jeka-src</code> for you.</p></header>
                 <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"org.flywaydb:flyway-database-postgresql:13.15.0"</span>)
 <span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"org.postgresql:postgresql:42.7.15"</span>)
@@ -377,6 +352,28 @@ org.projectlombok:lombok</code></pre>
     }
 }</code></pre>
             </article>
+            <article class="code-card">
+                <header><span class="fname">jeka-src/Custom.java</span><h3>Your Logic in the Build</h3><p>Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version and the Git commit.</p></header>
+                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.15.0"</span>)
+<span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
+
+    <span class="snippet-token-comment">// Adds a step to the build, run after each compilation</span>
+    <span class="snippet-token-annotation">@JkPostInit</span>(required = <span class="snippet-token-type">true</span>)
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
+        projectKBean.project.compilation.postCompileActions
+                .<span class="snippet-token-method">append</span>(() -&gt; <span class="snippet-token-method">writeInfo</span>(projectKBean.project));
+    }
+
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">writeInfo</span>(JkProject project) {
+        String json = <span class="snippet-token-type">new</span> Gson().<span class="snippet-token-method">toJson</span>(Map.<span class="snippet-token-method">of</span>(
+                <span class="snippet-token-string">"version"</span>, project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">toString</span>(),
+                <span class="snippet-token-string">"commit"</span>, JkGit.<span class="snippet-token-method">of</span>().<span class="snippet-token-method">getCurrentCommit</span>()));
+        Path file = project.flatFacade.<span class="snippet-token-method">getClassDir</span>()
+                .<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"build-info.json"</span>);
+        JkPathFile.<span class="snippet-token-method">of</span>(file).<span class="snippet-token-method">write</span>(json);
+    }
+}</code></pre>
+            </article>
         </div>
     </div>
 </section>
@@ -384,7 +381,7 @@ org.projectlombok:lombok</code></pre>
 <section id="benchmark">
     <div class="wrap">
         <h2 class="sec-title">Fast from the first command.</h2>
-        <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Gradle and Mill keep their daemon running. Shorter bars are better.</p>
+        <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Cold runs start on a fresh machine with no daemon running: Gradle and Mill start theirs within the measured time. Warm runs keep their daemons alive. Shorter bars are better.</p>
         <div class="bench">
             <div class="bench-card"><h3>Cold start</h3><p class="ctx">First test run in a fresh sandbox, as an AI agent starts</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:53.8%"></span></span><span class="val">14.9 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:39.7%"></span></span><span class="val">11.0 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">27.7 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:71.1%"></span></span><span class="val">19.7 s</span></div></div>
             <div class="bench-card"><h3>JVM Docker image</h3><p class="ctx">GitHub Actions, no cache, median of 3 jobs</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:88.3%"></span></span><span class="val">53 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:25.0%"></span></span><span class="val">15 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">60 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:55.0%"></span></span><span class="val">33 s</span></div></div>
