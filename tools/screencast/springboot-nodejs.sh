@@ -33,7 +33,7 @@ sleep 5
 clear
 # tree colors the folders in bold blue
 export LS_COLORS="di=01;34"
-run_raw "tree -L 3 --dirsfirst --noreport -P 'jeka*'"
+run_raw "tree -L 4 --dirsfirst --noreport -P 'jeka*'"
 sleep 5
 
 # render.sh plays the part from a comment containing "(sped up <n>x)" to the next comment <n> times faster
