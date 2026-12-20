@@ -13,8 +13,8 @@ Requires asciinema, agg, ffmpeg, ImageMagick (`magick`), gifsicle, Docker, `fort
   Docker image (the native builds are sped up 10x, which their comments say). Each run shows only Spring Boot's
   startup line. Run it as an arm64 process on Apple Silicon (see below).
 - `springboot-nodejs.sh` (`springboot-nodejs.gif`): the two build files of a Spring Boot 4 app with an Angular front
-  end, its folders, JeKa files and resources, its build (JDK and Node.js fetched, Java and Angular tests, one JAR; sped up 10x, which its comment says), then
-  `jeka -p` and two `curl` calls: its REST API and its Angular page.
+  end, its folders, JeKa files and resources, its build (JDK and Node.js fetched, Java and Angular tests, one JAR; sped up 10x, which its comment says), the
+  folders of the Angular build and of its copy in the JAR, then `jeka -p` and two `curl` calls: its REST API and its Angular page.
 - `run-from-git.sh` (`run-from-git.gif`): demo-cowsay run from its Git repository (cold, warm), a shorthand, in a Docker
   container, an install on the PATH used with fortune, and kill8 installed from a catalog.
 - `render.sh`: renders a recording into the GIF, then the MP4 and the start image next to it. Its options (end

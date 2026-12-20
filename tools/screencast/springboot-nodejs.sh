@@ -41,6 +41,9 @@ sleep 5
 comment "Build: JDK, Node.js, npm packages, Angular and Java tests, one JAR (sped up 10x)"
 run_raw "jeka project: test pack --duration"
 
+comment "The Angular build (@nodejs.buildDir), copied into the JAR (@nodejs.targetResourceDir)"
+run_raw "tree --noreport app-js/dist/client/browser jeka-output/classes/static"
+sleep 5
 comment "Run it: one JAR serves the REST API and the Angular app"
 run_raw "jeka -p | grep -o \"Started .* seconds\" &"
 # Wait, unseen, until the app answers
