@@ -685,13 +685,13 @@ def bold():
     <div class="wrap">
         <h2 class="sec-title">See it run.</h2>
         <div class="demo-tabs" role="tablist" aria-label="Demos">
-            <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">A real build</button>
+            <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">Library build</button>
             <button type="button" role="tab" id="tab-web" aria-controls="pane-web" aria-selected="false"><span class="tab-ico">&#9654; </span>Spring Boot + Node.js</button>
             <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false"><span class="tab-ico">&#9654; </span>Docker &amp; native</button>
             <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false"><span class="tab-ico">&#9654; </span>Run from Git</button>
         </div>
         <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
-            <p class="sec-sub"><code>jeka project: test pack --clean --duration</code> on a Commons Lang benchmark project:
+            <p class="sec-sub"><code>jeka project: test pack --clean</code> on a Java library from the benchmark:
                 265 source files, 24,944 tests, from clean to JAR, in real time.</p>
             <div class="demo-frame">
                 <video class="demo-video" width="1746" height="1052" poster="assets/screencasts/jeka-poster.webp"
@@ -702,7 +702,7 @@ def bold():
         </div>
         <div class="demo-pane" id="pane-web" role="tabpanel" aria-labelledby="tab-web">
             <p class="sec-sub">A Spring Boot 4 app with an Angular front end, configured by two files.
-                <code>jeka project: test pack --duration</code> fetches the JDK and Node.js, runs the Java and Angular tests and packs
+                <code>jeka project: test pack</code> fetches the JDK and Node.js, runs the Java and Angular tests and packs
                 both into one JAR; <code>jeka -p</code> runs it.</p>
             <div class="demo-frame">
                 <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/springboot-nodejs-poster.webp"
