@@ -40,9 +40,9 @@ figure{margin:0}
 body{background:var(--paper);color:var(--ink);font:17px/1.6 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif}
 header{position:absolute;top:0;left:0;right:0;z-index:10}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:80px;color:#fff}
-.brand{display:flex;align-items:center;gap:10px;font:700 22px 'Space Grotesk',sans-serif;text-decoration:none}
-.brand img{width:34px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:92px;color:#fff}
+.brand{display:flex;align-items:center;gap:15px;font:700 42px 'Space Grotesk',sans-serif;text-decoration:none}
+.brand img{height:64px}
 nav{display:flex;gap:26px}
 nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
 nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -160,7 +160,7 @@ footer a:hover{color:#fff}
 .menu-btn{display:none;appearance:none;background:none;border:0;color:#fff;font-size:30px;line-height:1;padding:6px;cursor:pointer}
 @media (max-width:520px){.btn{padding:15px 24px}
  .menu-btn{display:block}
- nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
+ nav{display:none;position:absolute;top:84px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
  .demo .sec-sub code{white-space:normal}
@@ -171,7 +171,7 @@ footer a:hover{color:#fff}
 <body>
 <header>
     <div class="wrap">
-        <a class="brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
+        <a class="brand" href="#"><img src="img/knight-white.svg" alt=""> JeKa</a>
         <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
         <nav id="site-nav">
             <a class="" href="https://github.com/jeka-dev/jeka" target="_blank" rel="noopener">GitHub</a>
@@ -248,7 +248,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
                 both into one JAR; <code>jeka -p</code> runs it.</p>
             <div class="demo-frame">
                 <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/springboot-nodejs-poster.webp"
-                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders and JeKa files (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR; jeka -p starts it, and it serves both its REST API and the Angular page.">
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders, JeKa files and resources (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR; jeka -p starts it, and it serves both its REST API and the Angular page.">
                     <source src="assets/screencasts/springboot-nodejs.mp4" type="video/mp4">
                 </video>
             </div>
@@ -429,22 +429,22 @@ org.projectlombok:lombok</code></pre>
         <div class="techs">
             <a class="tech" href="https://maven.apache.org/" target="_blank" rel="noopener" title="Maven"><img src="img/3rdParty/maven.png" alt="Maven"></a>
             <a class="tech" href="https://git-scm.com/" target="_blank" rel="noopener" title="Git"><img src="img/3rdParty/git.png" alt="Git"></a>
-            <a class="tech" href="https://www.sonatype.com/products/sonatype-nexus-repository" target="_blank" rel="noopener" title="Nexus"><img src="img/3rdParty/nexus.png" alt="Nexus"></a>
-            <a class="tech" href="https://kotlinlang.org/" target="_blank" rel="noopener" title="Kotlin"><img src="img/3rdParty/kotlin.png" alt="Kotlin"></a>
-            <a class="tech" href="https://spring.io/projects/spring-boot#overview" target="_blank" rel="noopener" title="Spring Boot"><img src="img/3rdParty/spring-boot-logo-300x158.png" alt="Spring Boot"></a>
-            <a class="tech" href="https://micronaut.io/" target="_blank" rel="noopener" title="Micronaut"><img src="img/3rdParty/micronaut.svg" alt="Micronaut"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nexus/README.md" target="_blank" rel="noopener" title="Nexus"><img src="img/3rdParty/nexus.png" alt="Nexus"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.kotlin/README.md" target="_blank" rel="noopener" title="Kotlin"><img src="img/3rdParty/kotlin.png" alt="Kotlin"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.springboot/README.md" target="_blank" rel="noopener" title="Spring Boot"><img src="img/3rdParty/spring-boot-logo-300x158.png" alt="Spring Boot"></a>
+            <a class="tech" href="https://github.com/djeang/micronaut-jeka-template/blob/HEAD/README.md" target="_blank" rel="noopener" title="Micronaut"><img src="img/3rdParty/micronaut.svg" alt="Micronaut"></a>
             <a class="tech" href="https://www.docker.com/" target="_blank" rel="noopener" title="Docker"><img src="img/3rdParty/docker.png" alt="Docker"></a>
             <a class="tech" href="https://www.graalvm.org/" target="_blank" rel="noopener" title="GraalVM"><img src="img/3rdParty/graal.png" alt="GraalVM"></a>
-            <a class="tech" href="https://nodejs.org/en" target="_blank" rel="noopener" title="Node.js"><img src="img/3rdParty/node.png" alt="Node.js"></a>
-            <a class="tech" href="https://www.openapis.org/" target="_blank" rel="noopener" title="OpenAPI"><img src="img/3rdParty/open.png" alt="OpenAPI"></a>
-            <a class="tech" href="https://www.sonarsource.com/products/sonarqube/" target="_blank" rel="noopener" title="SonarQube"><img src="img/3rdParty/sonar.png" alt="SonarQube"></a>
-            <a class="tech" href="https://protobuf.dev/" target="_blank" rel="noopener" title="Protobuf"><img src="img/3rdParty/protobuf.png" alt="Protobuf"></a>
-            <a class="tech" href="https://www.jetbrains.com/idea/" target="_blank" rel="noopener" title="IntelliJ IDEA"><img src="img/3rdParty/intellij-idea.svg" alt="IntelliJ IDEA"></a>
-            <a class="tech" href="https://code.visualstudio.com/" target="_blank" rel="noopener" title="Visual Studio Code"><img src="img/3rdParty/vscode.png" alt="Visual Studio Code"></a>
-            <a class="tech" href="https://openjfx.io/" target="_blank" rel="noopener" title="JavaFX"><img src="img/3rdParty/javafx.png" alt="JavaFX"></a>
-            <a class="tech" href="https://spotbugs.github.io/" target="_blank" rel="noopener" title="SpotBugs"><img src="img/3rdParty/spotbugs.png" alt="SpotBugs"></a>
-            <a class="tech" href="https://checkstyle.org/" target="_blank" rel="noopener" title="Checkstyle"><img src="img/3rdParty/checkstyle.png" alt="Checkstyle"></a>
-            <a class="tech" href="https://pitest.org/" target="_blank" rel="noopener" title="PIT"><img src="img/3rdParty/pitest.png" alt="PIT"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nodejs/README.md" target="_blank" rel="noopener" title="Node.js"><img src="img/3rdParty/node.png" alt="Node.js"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.openapi/README.md" target="_blank" rel="noopener" title="OpenAPI"><img src="img/3rdParty/open.png" alt="OpenAPI"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.sonarqube/README.md" target="_blank" rel="noopener" title="SonarQube"><img src="img/3rdParty/sonar.png" alt="SonarQube"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.protobuf/README.md" target="_blank" rel="noopener" title="Protobuf"><img src="img/3rdParty/protobuf.png" alt="Protobuf"></a>
+            <a class="tech" href="https://github.com/jeka-dev/intellij-jeka/blob/HEAD/README.md" target="_blank" rel="noopener" title="IntelliJ IDEA"><img src="img/3rdParty/intellij-idea.svg" alt="IntelliJ IDEA"></a>
+            <a class="tech" href="https://github.com/jeka-dev/vscode-jeka/blob/HEAD/README.md" target="_blank" rel="noopener" title="Visual Studio Code"><img src="img/3rdParty/vscode.png" alt="Visual Studio Code"></a>
+            <a class="tech" href="https://github.com/jeka-dev/javafx-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="JavaFX"><img src="img/3rdParty/javafx.png" alt="JavaFX"></a>
+            <a class="tech" href="https://github.com/jeka-dev/spotbugs-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="SpotBugs"><img src="img/3rdParty/spotbugs.png" alt="SpotBugs"></a>
+            <a class="tech" href="https://github.com/jeka-dev/checkstyle-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="Checkstyle"><img src="img/3rdParty/checkstyle.png" alt="Checkstyle"></a>
+            <a class="tech" href="https://github.com/jeka-dev/pitest-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="PIT"><img src="img/3rdParty/pitest.png" alt="PIT"></a>
         </div>
     </div>
 </section>

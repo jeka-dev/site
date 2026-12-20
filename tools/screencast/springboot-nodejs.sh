@@ -33,7 +33,8 @@ sleep 5
 clear
 # tree colors the folders in bold blue
 export LS_COLORS="di=01;34"
-run_raw "tree -L 4 --dirsfirst --noreport -P 'jeka*'"
+# the folders down to src/main/java, plus the JeKa files and the resources (application.properties, logback.xml)
+run_raw "tree -L 4 --dirsfirst --noreport -P 'jeka*|*.properties|*.xml' -I 'com|model|service|user-*'"
 sleep 5
 
 # render.sh plays the part from a comment containing "(sped up <n>x)" to the next comment <n> times faster

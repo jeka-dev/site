@@ -257,27 +257,31 @@ BENCH = [
          rows=[("Maven", 253000, "≈ 253k"), ("JeKa", 2300, "≈ 2.3k"), ("Gradle", 4200, "≈ 4.2k"), ("Mill", 601000, "≈ 601k")]),
 ]
 
+# Each card links to the README of the JeKa plugin, extension or example when there is one, else to the
+# technology's site.
+README = "https://github.com/jeka-dev/{}/blob/HEAD/README.md"
 TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
          ("Git", "https://git-scm.com/", "git.png"),
-         ("Nexus", "https://www.sonatype.com/products/sonatype-nexus-repository", "nexus.png"),
-         ("Kotlin", "https://kotlinlang.org/", "kotlin.png"),
-         ("Spring Boot", "https://spring.io/projects/spring-boot#overview", "spring-boot-logo-300x158.png"),
-         ("Micronaut", "https://micronaut.io/", "micronaut.svg"),
+         ("Nexus", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nexus/README.md", "nexus.png"),
+         ("Kotlin", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.kotlin/README.md", "kotlin.png"),
+         ("Spring Boot", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.springboot/README.md", "spring-boot-logo-300x158.png"),
+         # No Micronaut plugin: the card points to the example listed in the JeKa docs (docs/examples.md).
+         ("Micronaut", "https://github.com/djeang/micronaut-jeka-template/blob/HEAD/README.md", "micronaut.svg"),
          ("Docker", "https://www.docker.com/", "docker.png"),
          ("GraalVM", "https://www.graalvm.org/", "graal.png"),
-         ("Node.js", "https://nodejs.org/en", "node.png"),
-         ("OpenAPI", "https://www.openapis.org/", "open.png"),  # open.png is the OpenAPI Initiative logo
-         ("SonarQube", "https://www.sonarsource.com/products/sonarqube/", "sonar.png"),
-         ("Protobuf", "https://protobuf.dev/", "protobuf.png"),
-         ("IntelliJ IDEA", "https://www.jetbrains.com/idea/", "intellij-idea.svg"),
+         ("Node.js", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nodejs/README.md", "node.png"),
+         ("OpenAPI", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.openapi/README.md", "open.png"),  # open.png is the OpenAPI Initiative logo
+         ("SonarQube", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.sonarqube/README.md", "sonar.png"),
+         ("Protobuf", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.protobuf/README.md", "protobuf.png"),
+         ("IntelliJ IDEA", README.format("intellij-jeka"), "intellij-idea.svg"),
          # The official VS Code icon, with its name. TODO: link to the JeKa extension on the VS Code Marketplace once
          # it is published.
-         ("Visual Studio Code", "https://code.visualstudio.com/", "vscode.png"),
+         ("Visual Studio Code", README.format("vscode-jeka"), "vscode.png"),
          # Plugins maintained in their own repository (see "Official Plugins" in the JeKa docs).
-         ("JavaFX", "https://openjfx.io/", "javafx.png"),
-         ("SpotBugs", "https://spotbugs.github.io/", "spotbugs.png"),
-         ("Checkstyle", "https://checkstyle.org/", "checkstyle.png"),
-         ("PIT", "https://pitest.org/", "pitest.png")]
+         ("JavaFX", README.format("javafx-plugin"), "javafx.png"),
+         ("SpotBugs", README.format("spotbugs-plugin"), "spotbugs.png"),
+         ("Checkstyle", README.format("checkstyle-plugin"), "checkstyle.png"),
+         ("PIT", README.format("pitest-plugin"), "pitest.png")]
 # An entry can take an optional 4th field, a badge shown on the card (e.g. "Preview").
 # Only list technologies JeKa supports today: Android stays out until its plugin is released.
 
@@ -488,9 +492,9 @@ BOLD_CSS = BASE_CSS + """
 body{background:var(--paper);color:var(--ink);font:17px/1.6 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif}
 header{position:absolute;top:0;left:0;right:0;z-index:10}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:80px;color:#fff}
-.brand{display:flex;align-items:center;gap:10px;font:700 22px 'Space Grotesk',sans-serif;text-decoration:none}
-.brand img{width:34px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:92px;color:#fff}
+.brand{display:flex;align-items:center;gap:15px;font:700 42px 'Space Grotesk',sans-serif;text-decoration:none}
+.brand img{height:64px}
 nav{display:flex;gap:26px}
 nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
 nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -608,7 +612,7 @@ footer a:hover{color:#fff}
 .menu-btn{display:none;appearance:none;background:none;border:0;color:#fff;font-size:30px;line-height:1;padding:6px;cursor:pointer}
 @media (max-width:520px){.btn{padding:15px 24px}
  .menu-btn{display:block}
- nav{display:none;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
+ nav{display:none;position:absolute;top:84px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
  .demo .sec-sub code{white-space:normal}
@@ -644,7 +648,7 @@ def bold():
     return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
 <header>
     <div class="wrap">
-        <a class="brand" href="#"><img src="img/Icon_app.png" alt=""> JeKa</a>
+        <a class="brand" href="#"><img src="img/knight-white.svg" alt=""> JeKa</a>
         <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
         <nav id="site-nav">
             {nav_links()}
@@ -702,7 +706,7 @@ def bold():
                 both into one JAR; <code>jeka -p</code> runs it.</p>
             <div class="demo-frame">
                 <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/springboot-nodejs-poster.webp"
-                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders and JeKa files (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR; jeka -p starts it, and it serves both its REST API and the Angular page.">
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders, JeKa files and resources (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR; jeka -p starts it, and it serves both its REST API and the Angular page.">
                     <source src="assets/screencasts/springboot-nodejs.mp4" type="video/mp4">
                 </video>
             </div>
