@@ -3,9 +3,13 @@
 The dependencies example is extracted verbatim from index.html; the other code examples (CODE_CARDS) are the
 page's own, taken from the JeKa docs (docs/how-to/customize-build.md).
 Usage (from the repo root): python3 tools/gen_landing.py .
+It asks GitHub for the release count and dates of JeKa; offline, it reuses those of tools/releases.json.
 """
+import json
 import re
 import sys
+import urllib.request
+from datetime import date
 from pathlib import Path
 
 root = Path(sys.argv[1])
@@ -387,6 +391,51 @@ ANDROID_BENCH = [
 # The cards wrap in centred rows (CSS .techs), so any count works: an incomplete last row is centred.
 
 
+# ---------------------------------------------------------------- "Built to last" block
+# Only facts anyone can check. Left out until backed (jeka-dev/jeka#681): the OW2 wording and logo (to be confirmed by
+# OW2), and "no lock-in" (needs a tested migration back to Maven or Gradle, jeka-dev/jeka#680).
+REPO_URL = "https://github.com/jeka-dev/jeka"
+
+
+def releases():
+    """Count, first and last dates of JeKa's GitHub releases, saved in tools/releases.json for offline runs."""
+    saved = root / "tools" / "releases.json"
+    api = "https://api.github.com/repos/jeka-dev/jeka/releases?per_page=100&page="
+    try:
+        dates, page = [], 1
+        while True:
+            with urllib.request.urlopen(f"{api}{page}", timeout=15) as response:
+                batch = json.load(response)
+            dates += [r["published_at"][:10] for r in batch if not r["draft"]]
+            if len(batch) < 100:
+                break
+            page += 1
+        data = dict(count=len(dates), first=min(dates), last=max(dates))
+    except (OSError, ValueError) as e:  # offline, rate limit, bad answer
+        data = json.loads(saved.read_text(encoding="utf-8"))
+        print(f"WARNING: GitHub releases not refreshed ({e}): using {data}", file=sys.stderr)
+        return data
+    saved.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+MONTHS = ("January February March April May June July August September October November December").split()
+RELEASES = releases()
+_first, _last = date.fromisoformat(RELEASES["first"]), date.fromisoformat(RELEASES["last"])
+
+# (icon, figure, caption, link)
+LASTING = [
+    ("bi-calendar-check", "Since 2015", "On GitHub since April 2015, first under the name Jerkar.",
+     f"{REPO_URL}/graphs/contributors"),
+    ("bi-tags", f'{RELEASES["count"]} releases',
+     f"Published since {MONTHS[_first.month - 1]} {_first.year}, the last on "
+     f"{_last.day} {MONTHS[_last.month - 1]} {_last.year}.", f"{REPO_URL}/releases"),
+    ("bi-shield-check", "Apache 2.0", "Use it, fork it, ship it: the license lets you.", f"{REPO_URL}/blob/master/LICENSE"),
+]
+LASTING_AGENTS = ("<b>Maintained with AI agents.</b> The project's knowledge, rules and release checks are written down in "
+                  "the repo, so anyone, human or agent, can pick them up.")
+
+
 # ---------------------------------------------------------------- shared HTML helpers
 def head(title_suffix, fonts, css):
     return f"""<!doctype html>
@@ -643,6 +692,14 @@ section{padding:120px 0}
 .p0{background:var(--violet);color:#fff}.p1{background:var(--yellow);color:var(--ink)}
 .p2{background:var(--ink);color:#fff}.p3{background:var(--pink);color:#fff}
 .p0 p,.p2 p,.p3 p{opacity:.9}
+.lasting{margin-top:96px}
+.lasting h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0}
+.lasting-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 28px;text-decoration:none;transition:border-color .2s}
+.lasting-fact:hover{border-color:var(--violet)}
+.lasting-fact i{font-size:28px;color:var(--violet)}
+.lasting-fact b{display:block;margin:10px 0 6px;font:700 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em}
+.lasting-fact span{display:block;font-size:15px;color:var(--muted)}
 .code-sec{background:var(--navy);color:#fff}
 .code-sec .sec-sub{color:#b9b4d9}
 .code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:60px}
@@ -705,7 +762,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
- .code-grid,.bench,.pillars{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.bench,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
  .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
@@ -732,6 +789,9 @@ def bold():
     pillars = "\n            ".join(
         f'<div class="pillar p{i}"><span class="n">0{i + 1}</span><i class="bi {p["icon"]}"></i><h3>{p["title"]}</h3><p>{p["text"]}</p></div>'
         for i, p in enumerate(PILLARS))
+    lasting = "\n                ".join(
+        f'<a class="lasting-fact" href="{href}" target="_blank" rel="noopener"><i class="bi {ic}"></i><b>{big}</b><span>{small}</span></a>'
+        for ic, big, small, href in LASTING)
     cards = "\n            ".join(f"""<article class="code-card">
                 <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p>{f'<p class="note">{s["note"]}</p>' if s.get("note") else ""}</header>
                 {code(s["code"])}
@@ -854,6 +914,16 @@ def bold():
         <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
         <div class="pillars">
             {pillars}
+        </div>
+        <div class="lasting" id="built-to-last">
+            <h3>Built to last.</h3>
+            <div class="lasting-facts">
+                {lasting}
+            </div>
+            <div class="bench-note">
+                <p>{LASTING_AGENTS}</p>
+                <a href="{REPO_URL}/tree/master/.claude" target="_blank" rel="noopener">See the agents' playbook &rarr;</a>
+            </div>
         </div>
     </div>
 </section>
