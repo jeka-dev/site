@@ -106,6 +106,9 @@ section{padding:120px 0}
 .lasting-fact span{display:block;font-size:15px;color:var(--muted)}
 .code-sec{background:var(--navy);color:#fff}
 .code-sec .sec-sub{color:#b9b4d9}
+.code-sec.light{background:var(--lilac);color:var(--ink)}
+.code-sec.light .sec-sub{color:var(--muted)}
+.code-card{color:#fff}
 .code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:60px}
 .code-card{background:#1b1840;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #2c2860}
 .code-card header{position:static;padding:24px 26px 18px;border-bottom:1px solid #2c2860}
@@ -239,62 +242,6 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
     </div>
 </div>
 
-<section class="demo" id="demo">
-    <div class="wrap">
-        <h2 class="sec-title">See it run.</h2>
-        <div class="demo-tabs" role="tablist" aria-label="Demos">
-            <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">Library build</button>
-            <button type="button" role="tab" id="tab-web" aria-controls="pane-web" aria-selected="false"><span class="tab-ico">&#9654; </span>Spring Boot + Node.js</button>
-            <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false"><span class="tab-ico">&#9654; </span>Docker &amp; native</button>
-            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false"><span class="tab-ico">&#9654; </span>Run from Git</button>
-        </div>
-        <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
-            <p class="sec-sub"><code>jeka project: test pack --clean</code> on a Java library from the benchmark:
-                265 source files, 24,944 tests, from clean to JAR, in real time.</p>
-            <div class="demo-frame">
-                <video class="demo-video" width="1746" height="1052" poster="assets/screencasts/jeka-poster.webp"
-                       muted loop playsinline controls preload="none" aria-label="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
-                    <source src="assets/screencasts/jeka.mp4" type="video/mp4">
-                </video>
-            </div>
-        </div>
-        <div class="demo-pane" id="pane-web" role="tabpanel" aria-labelledby="tab-web">
-            <p class="sec-sub">A Spring Boot 4 app with an Angular front end, configured by two files.
-                <code>jeka project: test pack</code> fetches the JDK and Node.js, runs the Java and Angular tests and packs
-                both into one JAR; <code>jeka -p</code> runs it.</p>
-            <div class="demo-frame">
-                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/springboot-nodejs-poster.webp"
-                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders, JeKa files and resources (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR, with the Angular build copied into its static resources; jeka -p starts it, and it serves both its REST API and the Angular page.">
-                    <source src="assets/screencasts/springboot-nodejs.mp4" type="video/mp4">
-                </video>
-            </div>
-        </div>
-        <div class="demo-pane" id="pane-docker" role="tabpanel" aria-labelledby="tab-docker">
-            <p class="sec-sub">A Spring Boot 4 app: <code>jeka docker: build</code> makes its image without a Dockerfile, and
-                <code>jeka native: compile</code> turns it into a native executable, with the GraalVM it needs;
-                <code>jeka docker: buildNative</code> ships it as a native image.</p>
-            <div class="demo-frame">
-                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/docker-native-poster.webp"
-                       muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka docker: build makes the Docker image of a Spring Boot app, which starts in about a second; jeka native: compile makes a native executable, and jeka docker: buildNative a native image, both starting in under a tenth of a second.">
-                    <source src="assets/screencasts/docker-native.mp4" type="video/mp4">
-                </video>
-            </div>
-        </div>
-        <div class="demo-pane" id="pane-git" role="tabpanel" aria-labelledby="tab-git">
-            <p class="sec-sub">Ship apps from source: <code>jeka -r &lt;repo&gt; -p</code> clones, builds and runs a Java app, fetching
-                the JDK it needs. Run it in a Docker container instead, install it as a command on your PATH, or share it
-                in a catalog.</p>
-            <div class="demo-frame">
-                <video class="demo-video" width="1744" height="1130" poster="assets/screencasts/run-from-git-poster.webp"
-                       muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, then through a shorthand and in a Docker container; jeka app: install puts it on the PATH, used with fortune; kill8 is installed from a catalog and frees a port.">
-                    <source src="assets/screencasts/run-from-git.mp4" type="video/mp4">
-                </video>
-            </div>
-        </div>
-        <p class="demo-hint">Swipe to see the full output &rarr;</p>
-    </div>
-</section>
-
 <section id="why">
     <div class="wrap">
         <h2 class="sec-title">Why JeKa</h2>
@@ -320,74 +267,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
     </div>
 </section>
 
-<section class="code-sec" id="ci">
-    <div class="wrap">
-        <h2 class="sec-title">Your CI, in Java.</h2>
-        <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
-            YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
-        <div class="code-grid">
-            <article class="code-card">
-                <header><span class="fname">.github/workflows/ci.yml</span><h3>Your CI keeps its stages</h3><p>Each step is one JeKa call, so the CI still shows the stages and their progress. Switching CI provider changes these few lines, not the logic.</p></header>
-                <pre class="code"><code><span class="snippet-token-comment"># .github/workflows/ci.yml, or .gitlab-ci.yml</span>
-<span class="snippet-token-key">steps</span>:
-  - <span class="snippet-token-key">uses</span>:<span class="snippet-token-value"> actions/checkout@v4</span>
-  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack   </span><span class="snippet-token-comment"># build and test</span>
-  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka ci: checkRelease     </span><span class="snippet-token-comment"># Java: checks the changelog</span>
-  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka ci: deploy           </span><span class="snippet-token-comment"># Java: calls the deploy API</span></code></pre>
-            </article>
-            <article class="code-card">
-                <header><span class="fname">jeka-src/Ci.java</span><h3>The logic is Java</h3><p>No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, unit-tested in <code>jeka-src</code>. <code>jeka ci: deploy</code> on your laptop does what the pipeline does.</p></header>
-                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.fasterxml.jackson.core:jackson-databind:2.23.1"</span>)
-<span class="snippet-token-type">class</span> Ci <span class="snippet-token-type">extends</span> KBean {
-
-    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"DEPLOY_TOKEN"</span>)
-    <span class="snippet-token-type">public</span> String token;
-
-    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Fails if the changelog misses this version"</span>)
-    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">checkRelease</span>() <span class="snippet-token-type">throws</span> IOException {
-        String log = Files.<span class="snippet-token-method">readString</span>(Path.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"CHANGELOG.md"</span>));
-        if (!log.<span class="snippet-token-method">contains</span>(<span class="snippet-token-string">"## "</span> + <span class="snippet-token-method">version</span>())) {
-            throw <span class="snippet-token-type">new</span> IllegalStateException(<span class="snippet-token-string">"No changelog entry"</span>);
-        }
-    }
-
-    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Deploys this version to staging"</span>)
-    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">deploy</span>() <span class="snippet-token-type">throws</span> Exception {
-        String body = <span class="snippet-token-type">new</span> ObjectMapper().<span class="snippet-token-method">writeValueAsString</span>(
-                Map.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"app"</span>, <span class="snippet-token-string">"shop"</span>, <span class="snippet-token-string">"version"</span>, <span class="snippet-token-method">version</span>()));
-        HttpRequest request = HttpRequest.<span class="snippet-token-method">newBuilder</span>()
-                .<span class="snippet-token-method">uri</span>(URI.<span class="snippet-token-method">create</span>(<span class="snippet-token-string">"https://deploy.acme.com/api"</span>))
-                .<span class="snippet-token-method">header</span>(<span class="snippet-token-string">"Authorization"</span>, <span class="snippet-token-string">"Bearer "</span> + token)
-                .POST(BodyPublishers.<span class="snippet-token-method">ofString</span>(body))
-                .<span class="snippet-token-method">build</span>();
-        HttpClient.<span class="snippet-token-method">newHttpClient</span>()
-                .<span class="snippet-token-method">send</span>(request, BodyHandlers.<span class="snippet-token-method">discarding</span>());
-    }
-
-    <span class="snippet-token-type">private</span> String <span class="snippet-token-method">version</span>() {
-        <span class="snippet-token-type">return</span> <span class="snippet-token-method">load</span>(ProjectKBean.<span class="snippet-token-type">class</span>).project.<span class="snippet-token-method">getVersion</span>()
-                .<span class="snippet-token-method">getValue</span>();
-    }
-}</code></pre>
-            </article>
-        </div>
-        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
-        <div class="code-grid ci-split-grid">
-            <article class="code-card">
-                <header><span class="fname">One step</span><h3>Simple, as on your laptop</h3><p>JeKa chains the commands in one call. A failure means reading one log.</p></header>
-                <pre class="code"><code>- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack ci: checkRelease ci: deploy</span></code></pre>
-            </article>
-            <article class="code-card">
-                <header><span class="fname">One step per stage</span><h3>See where it breaks</h3><p>The CI shows each stage, its time, and can rerun one.</p></header>
-                <pre class="code"><code>- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack</span>
-- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka ci: checkRelease</span>
-- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka ci: deploy</span></code></pre>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="code-sec" id="code">
+<section class="code-sec light" id="code">
     <div class="wrap">
         <h2 class="sec-title">Show me the code.</h2>
         <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
@@ -464,14 +344,18 @@ org.projectlombok:lombok</code></pre>
                 <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.15.0"</span>)
 <span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
 
+    <span class="snippet-token-annotation">@JkInject</span>
+    <span class="snippet-token-type">private</span> ProjectKBean projectKBean;
+
     <span class="snippet-token-comment">// Adds a step to the build, run after each compilation</span>
-    <span class="snippet-token-annotation">@JkPostInit</span>(required = <span class="snippet-token-type">true</span>)
-    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
+    <span class="snippet-token-annotation">@Override</span>
+    protected <span class="snippet-token-type">void</span> <span class="snippet-token-method">init</span>() {
         projectKBean.project.compilation.postCompileActions
-                .<span class="snippet-token-method">append</span>(() -&gt; <span class="snippet-token-method">writeInfo</span>(projectKBean.project));
+                .<span class="snippet-token-method">append</span>(this::writeInfo);
     }
 
-    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">writeInfo</span>(JkProject project) {
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">writeInfo</span>() {
+        JkProject project = projectKBean.project;
         String json = <span class="snippet-token-type">new</span> Gson().<span class="snippet-token-method">toJson</span>(Map.<span class="snippet-token-method">of</span>(
                 <span class="snippet-token-string">"version"</span>, project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">toString</span>(),
                 <span class="snippet-token-string">"commit"</span>, JkGit.<span class="snippet-token-method">of</span>().<span class="snippet-token-method">getCurrentCommit</span>()));
@@ -482,6 +366,62 @@ org.projectlombok:lombok</code></pre>
 }</code></pre>
             </article>
         </div>
+    </div>
+</section>
+
+<section class="demo" id="demo">
+    <div class="wrap">
+        <h2 class="sec-title">See it run.</h2>
+        <div class="demo-tabs" role="tablist" aria-label="Demos">
+            <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="true">Library build</button>
+            <button type="button" role="tab" id="tab-web" aria-controls="pane-web" aria-selected="false"><span class="tab-ico">&#9654; </span>Spring Boot + Node.js</button>
+            <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="false"><span class="tab-ico">&#9654; </span>Docker &amp; native</button>
+            <button type="button" role="tab" id="tab-git" aria-controls="pane-git" aria-selected="false"><span class="tab-ico">&#9654; </span>Run from Git</button>
+        </div>
+        <div class="demo-pane on" id="pane-build" role="tabpanel" aria-labelledby="tab-build">
+            <p class="sec-sub"><code>jeka project: test pack --clean</code> on a Java library from the benchmark:
+                265 source files, 24,944 tests, from clean to JAR, in real time.</p>
+            <div class="demo-frame">
+                <video class="demo-video" width="1746" height="1052" poster="assets/screencasts/jeka-poster.webp"
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording of jeka project: test pack --clean --duration: compiles 265 sources, runs 24,944 tests and creates the JAR in about 12 seconds.">
+                    <source src="assets/screencasts/jeka.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <div class="demo-pane" id="pane-web" role="tabpanel" aria-labelledby="tab-web">
+            <p class="sec-sub">A Spring Boot 4 app with an Angular front end, configured by two files.
+                <code>jeka project: test pack</code> fetches the JDK and Node.js, runs the Java and Angular tests and packs
+                both into one JAR; <code>jeka -p</code> runs it.</p>
+            <div class="demo-frame">
+                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/springboot-nodejs-poster.webp"
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording: the jeka.properties and jeka.project.deps of a Spring Boot and Angular app, its folders, JeKa files and resources (Java in src/main and src/test, Angular in app-js), then jeka project: test pack --duration, which downloads the JDK and Node.js, runs the Java and Angular tests and creates a bootable JAR, with the Angular build copied into its static resources; jeka -p starts it, and it serves both its REST API and the Angular page.">
+                    <source src="assets/screencasts/springboot-nodejs.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <div class="demo-pane" id="pane-docker" role="tabpanel" aria-labelledby="tab-docker">
+            <p class="sec-sub">A Spring Boot 4 app: <code>jeka docker: build</code> makes its image without a Dockerfile, and
+                <code>jeka native: compile</code> turns it into a native executable, with the GraalVM it needs;
+                <code>jeka docker: buildNative</code> ships it as a native image.</p>
+            <div class="demo-frame">
+                <video class="demo-video" width="1745" height="1130" poster="assets/screencasts/docker-native-poster.webp"
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka docker: build makes the Docker image of a Spring Boot app, which starts in about a second; jeka native: compile makes a native executable, and jeka docker: buildNative a native image, both starting in under a tenth of a second.">
+                    <source src="assets/screencasts/docker-native.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <div class="demo-pane" id="pane-git" role="tabpanel" aria-labelledby="tab-git">
+            <p class="sec-sub">Ship apps from source: <code>jeka -r &lt;repo&gt; -p</code> clones, builds and runs a Java app, fetching
+                the JDK it needs. Run it in a Docker container instead, install it as a command on your PATH, or share it
+                in a catalog.</p>
+            <div class="demo-frame">
+                <video class="demo-video" width="1744" height="1130" poster="assets/screencasts/run-from-git-poster.webp"
+                       muted loop playsinline controls preload="none" aria-label="Terminal recording: jeka -r runs the demo-cowsay app from its GitHub repository, cold then warm, then through a shorthand and in a Docker container; jeka app: install puts it on the PATH, used with fortune; kill8 is installed from a catalog and frees a port.">
+                    <source src="assets/screencasts/run-from-git.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <p class="demo-hint">Swipe to see the full output &rarr;</p>
     </div>
 </section>
 
@@ -518,6 +458,77 @@ org.projectlombok:lombok</code></pre>
     </div>
 </section>
 
+<section class="code-sec light" id="ci">
+    <div class="wrap">
+        <h2 class="sec-title">Your CI, in Java.</h2>
+        <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
+            YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
+        <div class="code-grid">
+            <article class="code-card">
+                <header><span class="fname">.github/workflows/ci.yml</span><h3>Your CI keeps its stages</h3><p>Each step is one JeKa call, so the CI still shows the stages and their progress. <code>-cp</code> fetches the CI logic from your Maven repository. Switching CI provider changes these few lines, not the logic.</p></header>
+                <pre class="code"><code><span class="snippet-token-comment"># .github/workflows/ci.yml, or .gitlab-ci.yml</span>
+<span class="snippet-token-key">steps</span>:
+  - <span class="snippet-token-key">uses</span>:<span class="snippet-token-value"> actions/checkout@v4</span>
+  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack   </span><span class="snippet-token-comment"># build and test</span>
+  <span class="snippet-token-comment"># the CI logic: a Java artifact, shared by your repos</span>
+  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: checkRelease</span>
+  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: deploy</span></code></pre>
+            </article>
+            <article class="code-card">
+                <header><span class="fname">com.acme:ci &middot; src/main/java/Ci.java</span><h3>The logic is Java</h3><p>No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, in a project of its own, unit-tested and published like any library, then shared by all your repos. <code>jeka -cp=com.acme:ci:1.4 ci: deploy</code> on your laptop does what the pipeline does.</p></header>
+                <pre class="code"><code><span class="snippet-token-type">public</span> <span class="snippet-token-type">class</span> Ci <span class="snippet-token-type">extends</span> KBean {
+
+    <span class="snippet-token-annotation">@JkInject</span>
+    <span class="snippet-token-type">private</span> ProjectKBean projectKBean;
+
+    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"DEPLOY_TOKEN"</span>)
+    <span class="snippet-token-type">public</span> String token;
+
+    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Fails if the changelog misses this version"</span>)
+    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">checkRelease</span>() <span class="snippet-token-type">throws</span> IOException {
+        String log = Files.<span class="snippet-token-method">readString</span>(Path.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"CHANGELOG.md"</span>));
+        if (!log.<span class="snippet-token-method">contains</span>(<span class="snippet-token-string">"## "</span> + <span class="snippet-token-method">version</span>())) {
+            throw <span class="snippet-token-type">new</span> IllegalStateException(<span class="snippet-token-string">"No changelog entry"</span>);
+        }
+    }
+
+    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Deploys this version to staging"</span>)
+    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">deploy</span>() <span class="snippet-token-type">throws</span> Exception {
+        String body = <span class="snippet-token-type">new</span> ObjectMapper().<span class="snippet-token-method">writeValueAsString</span>(
+                Map.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"app"</span>, <span class="snippet-token-string">"shop"</span>, <span class="snippet-token-string">"version"</span>, <span class="snippet-token-method">version</span>()));
+        HttpRequest request = HttpRequest.<span class="snippet-token-method">newBuilder</span>()
+                .<span class="snippet-token-method">uri</span>(URI.<span class="snippet-token-method">create</span>(<span class="snippet-token-string">"https://deploy.acme.com/api"</span>))
+                .<span class="snippet-token-method">header</span>(<span class="snippet-token-string">"Authorization"</span>, <span class="snippet-token-string">"Bearer "</span> + token)
+                .POST(BodyPublishers.<span class="snippet-token-method">ofString</span>(body))
+                .<span class="snippet-token-method">build</span>();
+        HttpClient.<span class="snippet-token-method">newHttpClient</span>()
+                .<span class="snippet-token-method">send</span>(request, BodyHandlers.<span class="snippet-token-method">discarding</span>());
+    }
+
+    <span class="snippet-token-type">private</span> String <span class="snippet-token-method">version</span>() {
+        <span class="snippet-token-type">return</span> projectKBean.project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">getValue</span>();
+    }
+}</code></pre>
+            </article>
+        </div>
+        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
+        <div class="code-grid ci-split-grid">
+            <article class="code-card">
+                <header><span class="fname">One step</span><h3>Simple, as on your laptop</h3><p>JeKa chains the commands in one call. A failure means reading one log.</p></header>
+                <pre class="code"><code>- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> &gt;</span>
+<span class="snippet-token-value">    ./jeka -cp=com.acme:ci:1.4</span>
+    <span class="snippet-token-key">project</span>:<span class="snippet-token-value"> test pack ci: checkRelease ci: deploy</span></code></pre>
+            </article>
+            <article class="code-card">
+                <header><span class="fname">One step per stage</span><h3>See where it breaks</h3><p>The CI shows each stage, its time, and can rerun one.</p></header>
+                <pre class="code"><code>- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack</span>
+- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: checkRelease</span>
+- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: deploy</span></code></pre>
+            </article>
+        </div>
+    </div>
+</section>
+
 <section class="bonus" id="from-source">
     <div class="wrap">
         <div class="case">
@@ -539,18 +550,20 @@ org.projectlombok:lombok</code></pre>
     <div class="wrap">
         <h2 class="sec-title">Plays well with your stack</h2>
         <div class="techs">
-            <a class="tech" href="https://maven.apache.org/" target="_blank" rel="noopener" title="Maven"><img src="img/3rdParty/maven.png" alt="Maven"></a>
-            <a class="tech" href="https://git-scm.com/" target="_blank" rel="noopener" title="Git"><img src="img/3rdParty/git.png" alt="Git"></a>
+            <a class="tech" href="https://jeka-dev.github.io/jeka/reference/kbeans-maven/" target="_blank" rel="noopener" title="Maven"><img src="img/3rdParty/maven.png" alt="Maven"></a>
+            <a class="tech" href="https://jeka-dev.github.io/jeka/how-to/versioning/#infer-the-version-from-git" target="_blank" rel="noopener" title="Git"><img src="img/3rdParty/git.png" alt="Git"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nexus/README.md" target="_blank" rel="noopener" title="Nexus"><img src="img/3rdParty/nexus.png" alt="Nexus"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.kotlin/README.md" target="_blank" rel="noopener" title="Kotlin"><img src="img/3rdParty/kotlin.png" alt="Kotlin"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.springboot/README.md" target="_blank" rel="noopener" title="Spring Boot"><img src="img/3rdParty/spring-boot-logo-300x158.png" alt="Spring Boot"></a>
             <a class="tech" href="https://github.com/djeang/micronaut-jeka-template/blob/HEAD/README.md" target="_blank" rel="noopener" title="Micronaut"><img src="img/3rdParty/micronaut.svg" alt="Micronaut"></a>
-            <a class="tech" href="https://www.docker.com/" target="_blank" rel="noopener" title="Docker"><img src="img/3rdParty/docker.png" alt="Docker"></a>
-            <a class="tech" href="https://www.graalvm.org/" target="_blank" rel="noopener" title="GraalVM"><img src="img/3rdParty/graal.png" alt="GraalVM"></a>
+            <a class="tech" href="https://jeka-dev.github.io/jeka/how-to/docker-native/" target="_blank" rel="noopener" title="Docker"><img src="img/3rdParty/docker.png" alt="Docker"></a>
+            <a class="tech" href="https://jeka-dev.github.io/jeka/how-to/docker-native/#compile-a-native-executable" target="_blank" rel="noopener" title="GraalVM"><img src="img/3rdParty/graal.png" alt="GraalVM"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nodejs/README.md" target="_blank" rel="noopener" title="Node.js"><img src="img/3rdParty/node.png" alt="Node.js"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.openapi/README.md" target="_blank" rel="noopener" title="OpenAPI"><img src="img/3rdParty/open.png" alt="OpenAPI"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.sonarqube/README.md" target="_blank" rel="noopener" title="SonarQube"><img src="img/3rdParty/sonar.png" alt="SonarQube"></a>
             <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.protobuf/README.md" target="_blank" rel="noopener" title="Protobuf"><img src="img/3rdParty/protobuf.png" alt="Protobuf"></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.spotless/README.md" target="_blank" rel="noopener" title="Spotless"><img src="img/3rdParty/spotless.svg" alt="Spotless"><span class="tech-badge">Soon</span></a>
+            <a class="tech" href="https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.owasp/README.md" target="_blank" rel="noopener" title="OWASP Dependency-Check"><img src="img/3rdParty/dependency-check.svg" alt="OWASP Dependency-Check"><span class="tech-badge">Soon</span></a>
             <a class="tech" href="https://github.com/jeka-dev/intellij-jeka/blob/HEAD/README.md" target="_blank" rel="noopener" title="IntelliJ IDEA"><img src="img/3rdParty/intellij-idea.svg" alt="IntelliJ IDEA"></a>
             <a class="tech" href="https://github.com/jeka-dev/vscode-jeka/blob/HEAD/README.md" target="_blank" rel="noopener" title="Visual Studio Code"><img src="img/3rdParty/vscode.png" alt="Visual Studio Code"></a>
             <a class="tech" href="https://github.com/jeka-dev/javafx-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="JavaFX"><img src="img/3rdParty/javafx.png" alt="JavaFX"></a>

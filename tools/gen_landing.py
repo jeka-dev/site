@@ -88,7 +88,7 @@ def _java(src):
 
 
 # The code cards of "Show me the code". Keys and APIs are checked against the JeKa docs and sources (~/IdeaProjects/jeka):
-# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkPostInit, JkDep, JkPropValue, JkGit.getCurrentCommit,
+# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkInject (in 0.11.82), KBean.init, JkDep, JkPropValue, JkGit.getCurrentCommit,
 # JkPathFile.write, JkProjectFlatFacade.getClassDir, JkRunnables.append(Runnable...) (core/src/main/java). Library versions are
 # the latest on Maven Central when written (Gson 2.15.0, Flyway 13.15.0, PostgreSQL driver 42.7.15).
 PROPS_EXAMPLE = """# JeKa and the JDK are downloaded on the fly if missing
@@ -113,14 +113,18 @@ jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
 CUSTOM_EXAMPLE = """@JkDep("com.google.code.gson:gson:2.15.0")
 class Custom extends KBean {
 
+    @JkInject
+    private ProjectKBean projectKBean;
+
     // Adds a step to the build, run after each compilation
-    @JkPostInit(required = true)
-    private void postInit(ProjectKBean projectKBean) {
+    @Override
+    protected void init() {
         projectKBean.project.compilation.postCompileActions
-                .append(() -> writeInfo(projectKBean.project));
+                .append(this::writeInfo);
     }
 
-    private void writeInfo(JkProject project) {
+    private void writeInfo() {
+        JkProject project = projectKBean.project;
         String json = new Gson().toJson(Map.of(
                 "version", project.getVersion().toString(),
                 "commit", JkGit.of().getCurrentCommit()));
@@ -150,20 +154,24 @@ class Db extends KBean {
     }
 }"""
 
-# The "Your CI, in Java." section: the workflow keeps its steps, each one a JeKa call, and the logic is a KBean of
-# jeka-src. Checked against the JeKa docs: './jeka' in GitHub Actions and no setup-java step (docs/how-to/network-ci.md),
-# a KBean named after its class ('Ci' is 'ci'), public void methods as commands, possibly throwing checked exceptions
-# (docs/tutorials/basics.md), @JkDep, @JkPropValue, @JkDoc, KBean.load, JkProject.getVersion (core/src/main/java).
-# Jackson 2.23.1 is the latest on Maven Central when written.
+# The "Your CI, in Java." section: the workflow keeps its steps, each one a JeKa call, and the logic is a KBean
+# published as an artifact (com.acme:ci, made up), which each step puts on the classpath with -cp=<coordinate>
+# (docs/reference/command-line.md); the artifact brings its own dependencies (Jackson for ObjectMapper). Checked against
+# the JeKa docs: './jeka' in GitHub Actions and no setup-java step (docs/how-to/network-ci.md), a KBean named after its
+# class ('Ci' is 'ci'), public void methods as commands, possibly throwing checked exceptions (docs/tutorials/basics.md),
+# @JkInject, @JkPropValue, @JkDoc, JkProject.getVersion (core/src/main/java).
 CI_YAML = """# .github/workflows/ci.yml, or .gitlab-ci.yml
 steps:
   - uses: actions/checkout@v4
   - run: ./jeka project: test pack   # build and test
-  - run: ./jeka ci: checkRelease     # Java: checks the changelog
-  - run: ./jeka ci: deploy           # Java: calls the deploy API"""
+  # the CI logic: a Java artifact, shared by your repos
+  - run: ./jeka -cp=com.acme:ci:1.4 ci: checkRelease
+  - run: ./jeka -cp=com.acme:ci:1.4 ci: deploy"""
 
-CI_JAVA = """@JkDep("com.fasterxml.jackson.core:jackson-databind:2.23.1")
-class Ci extends KBean {
+CI_JAVA = """public class Ci extends KBean {
+
+    @JkInject
+    private ProjectKBean projectKBean;
 
     @JkPropValue("DEPLOY_TOKEN")
     public String token;
@@ -190,23 +198,28 @@ class Ci extends KBean {
     }
 
     private String version() {
-        return load(ProjectKBean.class).project.getVersion()
-                .getValue();
+        return projectKBean.project.getVersion().getValue();
     }
 }"""
 
-CI_ONE_STEP = """- run: ./jeka project: test pack ci: checkRelease ci: deploy"""
+CI_ONE_STEP = """- run: >
+    ./jeka -cp=com.acme:ci:1.4
+    project: test pack ci: checkRelease ci: deploy"""
 
 CI_STEPS = """- run: ./jeka project: test pack
-- run: ./jeka ci: checkRelease
-- run: ./jeka ci: deploy"""
+- run: ./jeka -cp=com.acme:ci:1.4 ci: checkRelease
+- run: ./jeka -cp=com.acme:ci:1.4 ci: deploy"""
 
 
 def _yaml(src):
     """Highlight a short YAML file: comments, keys and values."""
     out = []
     for line in src.split("\n"):
-        code, _, comment = line.partition("#") if not line.lstrip().startswith("#") else ("", "", line[1:])
+        if line.lstrip().startswith("#"):
+            indent = line[:len(line) - len(line.lstrip())]
+            out.append(indent + f'<span class="snippet-token-comment">{_esc(line.lstrip())}</span>')
+            continue
+        code, _, comment = line.partition("#")
         comment = f'<span class="snippet-token-comment">#{_esc(comment)}</span>' if (comment or "#" in line) else ""
         m = re.match(r"^(\s*-?\s*)([\w-]+)(:)(.*)$", code)
         if m:
@@ -220,12 +233,14 @@ def _yaml(src):
 
 CI_CARDS = [
     dict(file=".github/workflows/ci.yml", title="Your CI keeps its stages",
-         legend="Each step is one JeKa call, so the CI still shows the stages and their progress. Switching CI provider "
-                "changes these few lines, not the logic.",
+         legend="Each step is one JeKa call, so the CI still shows the stages and their progress. <code>-cp</code> "
+                "fetches the CI logic from your Maven repository. Switching CI provider changes these few lines, not "
+                "the logic.",
          code=_yaml(CI_YAML)),
-    dict(file="jeka-src/Ci.java", title="The logic is Java",
-         legend="No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, unit-tested in "
-                "<code>jeka-src</code>. <code>jeka ci: deploy</code> on your laptop does what the pipeline does.",
+    dict(file="com.acme:ci &middot; src/main/java/Ci.java", title="The logic is Java",
+         legend="No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, in a project of "
+                "its own, unit-tested and published like any library, then shared by all your repos. "
+                "<code>jeka -cp=com.acme:ci:1.4 ci: deploy</code> on your laptop does what the pipeline does.",
          code=_java(CI_JAVA)),
 ]
 
@@ -352,19 +367,24 @@ BENCH = [
 # Each card links to the README of the JeKa plugin, extension or example when there is one, else to the
 # technology's site.
 README = "https://github.com/jeka-dev/{}/blob/HEAD/README.md"
-TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
-         ("Git", "https://git-scm.com/", "git.png"),
+# Each card links to what JeKa does with the technology: a plugin README, or a page of the JeKa docs.
+TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
+         ("Git", f"{DOCS_URL}/how-to/versioning/#infer-the-version-from-git", "git.png"),
          ("Nexus", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nexus/README.md", "nexus.png"),
          ("Kotlin", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.kotlin/README.md", "kotlin.png"),
          ("Spring Boot", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.springboot/README.md", "spring-boot-logo-300x158.png"),
          # No Micronaut plugin: the card points to the example listed in the JeKa docs (docs/examples.md).
          ("Micronaut", "https://github.com/djeang/micronaut-jeka-template/blob/HEAD/README.md", "micronaut.svg"),
-         ("Docker", "https://www.docker.com/", "docker.png"),
-         ("GraalVM", "https://www.graalvm.org/", "graal.png"),
+         ("Docker", f"{DOCS_URL}/how-to/docker-native/", "docker.png"),
+         ("GraalVM", f"{DOCS_URL}/how-to/docker-native/#compile-a-native-executable", "graal.png"),
          ("Node.js", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.nodejs/README.md", "node.png"),
          ("OpenAPI", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.openapi/README.md", "open.png"),  # open.png is the OpenAPI Initiative logo
          ("SonarQube", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.sonarqube/README.md", "sonar.png"),
          ("Protobuf", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.protobuf/README.md", "protobuf.png"),
+         # Plugins on master, not released yet (not on Maven Central in 0.12.0): drop the "Soon" badge once they are.
+         ("Spotless", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.spotless/README.md", "spotless.svg", "Soon"),
+         ("OWASP Dependency-Check", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.owasp/README.md",
+          "dependency-check.svg", "Soon"),
          ("IntelliJ IDEA", README.format("intellij-jeka"), "intellij-idea.svg"),
          # The official VS Code icon, with its name. TODO: link to the JeKa extension on the VS Code Marketplace once
          # it is published.
@@ -375,7 +395,8 @@ TECHS = [("Maven", "https://maven.apache.org/", "maven.png"),
          ("Checkstyle", README.format("checkstyle-plugin"), "checkstyle.png"),
          ("PIT", README.format("pitest-plugin"), "pitest.png")]
 # An entry can take an optional 4th field, a badge shown on the card (e.g. "Preview").
-# Only list technologies JeKa supports today: Android stays out until its plugin is released.
+# Only list technologies JeKa supports today, or about to with a "Soon" badge (Spotless, OWASP): Android stays out until
+# its plugin is released.
 
 # A real Android app ported from Gradle to JeKa with the Android plugin: AntennaPod, 36 modules.
 # Figures from JEKA_PORT.md of jeka-dev/port-AntennaPod, GitHub Actions run 49236384197 (ubuntu-latest, 4 CPUs),
@@ -702,6 +723,9 @@ section{padding:120px 0}
 .lasting-fact span{display:block;font-size:15px;color:var(--muted)}
 .code-sec{background:var(--navy);color:#fff}
 .code-sec .sec-sub{color:#b9b4d9}
+.code-sec.light{background:var(--lilac);color:var(--ink)}
+.code-sec.light .sec-sub{color:var(--muted)}
+.code-card{color:#fff}
 .code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:60px}
 .code-card{background:#1b1840;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #2c2860}
 .code-card header{position:static;padding:24px 26px 18px;border-bottom:1px solid #2c2860}
@@ -852,6 +876,36 @@ def bold():
     </div>
 </div>
 
+<section id="why">
+    <div class="wrap">
+        <h2 class="sec-title">Why JeKa</h2>
+        <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
+        <div class="pillars">
+            {pillars}
+        </div>
+        <div class="lasting" id="built-to-last">
+            <h3>Built to last.</h3>
+            <div class="lasting-facts">
+                {lasting}
+            </div>
+            <div class="bench-note">
+                <p>{LASTING_AGENTS}</p>
+                <a href="{REPO_URL}/tree/master/.claude" target="_blank" rel="noopener">See the agents' playbook &rarr;</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="code-sec light" id="code">
+    <div class="wrap">
+        <h2 class="sec-title">Show me the code.</h2>
+        <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
+        <div class="code-grid">
+            {cards}
+        </div>
+    </div>
+</section>
+
 <section class="demo" id="demo">
     <div class="wrap">
         <h2 class="sec-title">See it run.</h2>
@@ -908,51 +962,6 @@ def bold():
     </div>
 </section>
 
-<section id="why">
-    <div class="wrap">
-        <h2 class="sec-title">Why JeKa</h2>
-        <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
-        <div class="pillars">
-            {pillars}
-        </div>
-        <div class="lasting" id="built-to-last">
-            <h3>Built to last.</h3>
-            <div class="lasting-facts">
-                {lasting}
-            </div>
-            <div class="bench-note">
-                <p>{LASTING_AGENTS}</p>
-                <a href="{REPO_URL}/tree/master/.claude" target="_blank" rel="noopener">See the agents' playbook &rarr;</a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="code-sec" id="ci">
-    <div class="wrap">
-        <h2 class="sec-title">Your CI, in Java.</h2>
-        <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
-            YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
-        <div class="code-grid">
-            {ci_cards}
-        </div>
-        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
-        <div class="code-grid ci-split-grid">
-            {ci_split_cards}
-        </div>
-    </div>
-</section>
-
-<section class="code-sec" id="code">
-    <div class="wrap">
-        <h2 class="sec-title">Show me the code.</h2>
-        <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
-        <div class="code-grid">
-            {cards}
-        </div>
-    </div>
-</section>
-
 <section id="benchmark">
     <div class="wrap">
         <h2 class="sec-title">Fast from the first command.</h2>
@@ -978,6 +987,21 @@ def bold():
         <div class="bench-note">
             <p><b>Gradle still wins when tests are up to date:</b> it skips them (5.8&nbsp;s), where JeKa compiles the test sources again (15.0&nbsp;s). With nothing to rebuild and no tests, JeKa takes 2.4&nbsp;s, Gradle 5.0&nbsp;s.</p>
             <a href="{ANDROID_URL}#benchmark">Read the port notes &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<section class="code-sec light" id="ci">
+    <div class="wrap">
+        <h2 class="sec-title">Your CI, in Java.</h2>
+        <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
+            YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
+        <div class="code-grid">
+            {ci_cards}
+        </div>
+        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
+        <div class="code-grid ci-split-grid">
+            {ci_split_cards}
         </div>
     </div>
 </section>
