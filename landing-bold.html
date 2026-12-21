@@ -96,6 +96,14 @@ section{padding:120px 0}
 .p0{background:var(--violet);color:#fff}.p1{background:var(--yellow);color:var(--ink)}
 .p2{background:var(--ink);color:#fff}.p3{background:var(--pink);color:#fff}
 .p0 p,.p2 p,.p3 p{opacity:.9}
+.lasting{margin-top:96px}
+.lasting h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0}
+.lasting-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 28px;text-decoration:none;transition:border-color .2s}
+.lasting-fact:hover{border-color:var(--violet)}
+.lasting-fact i{font-size:28px;color:var(--violet)}
+.lasting-fact b{display:block;margin:10px 0 6px;font:700 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em}
+.lasting-fact span{display:block;font-size:15px;color:var(--muted)}
 .code-sec{background:var(--navy);color:#fff}
 .code-sec .sec-sub{color:#b9b4d9}
 .code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:60px}
@@ -158,7 +166,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
- .code-grid,.bench,.pillars{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.bench,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
  .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
@@ -296,6 +304,18 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
             <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. The help is navigable, from <code>jeka --help</code> to <code>jeka --doc</code> and each KBean's <code>--doc</code>, and documents the installed version: agents read the real API instead of recalling it. And they read little: about 2.3k tokens of output per test loop, against 4.2k for Gradle and 253k for Maven (<a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent">benchmark</a>).</p></div>
             <div class="pillar p2"><span class="n">03</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
             <div class="pillar p3"><span class="n">04</span><i class="bi bi-terminal"></i><h3>Your CI logic, as a tested Java project</h3><p>Move the bash out of your pipeline: each CI step calls a KBean, written in plain Java with any library from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.</p></div>
+        </div>
+        <div class="lasting" id="built-to-last">
+            <h3>Built to last.</h3>
+            <div class="lasting-facts">
+                <a class="lasting-fact" href="https://github.com/jeka-dev/jeka/graphs/contributors" target="_blank" rel="noopener"><i class="bi bi-calendar-check"></i><b>Since 2015</b><span>On GitHub since April 2015, first under the name Jerkar.</span></a>
+                <a class="lasting-fact" href="https://github.com/jeka-dev/jeka/releases" target="_blank" rel="noopener"><i class="bi bi-tags"></i><b>139 releases</b><span>Published since October 2023, the last on 20 December 2026.</span></a>
+                <a class="lasting-fact" href="https://github.com/jeka-dev/jeka/blob/master/LICENSE" target="_blank" rel="noopener"><i class="bi bi-shield-check"></i><b>Apache 2.0</b><span>Use it, fork it, ship it: the license lets you.</span></a>
+            </div>
+            <div class="bench-note">
+                <p><b>Maintained with AI agents.</b> The project's knowledge, rules and release checks are written down in the repo, so anyone, human or agent, can pick them up.</p>
+                <a href="https://github.com/jeka-dev/jeka/tree/master/.claude" target="_blank" rel="noopener">See the agents' playbook &rarr;</a>
+            </div>
         </div>
     </div>
 </section>
