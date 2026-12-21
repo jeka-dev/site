@@ -673,6 +673,10 @@ section{padding:120px 0}
 .case-logo{width:96px;flex-shrink:0}
 .case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
 .bonus .case{margin-top:0}
+.bonus{background:var(--ink);color:#fff}
+.bonus .case .sec-sub{color:#c9c5e4}
+.bonus .case .sec-sub a{color:var(--yellow)}
+.bonus .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
 .ci-split{margin-top:56px;max-width:none}
 .ci-split-grid{margin-top:24px}
 .case h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
@@ -714,7 +718,7 @@ footer a:hover{color:#fff}
  nav{display:none;position:absolute;top:84px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
- .demo .sec-sub code{white-space:normal}
+ .demo .sec-sub code,.bonus .sec-sub code{white-space:normal}
  pre.code{font-size:11.5px}.card-code pre.code{padding:14px 14px}.code-card pre.code{padding:16px 16px}
  .demo-tabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;border-radius:22px}.demo-tabs button{padding:9px 10px;font-size:14px}.tab-ico{display:none}}
 """
