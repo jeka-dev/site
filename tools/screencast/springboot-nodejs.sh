@@ -33,8 +33,9 @@ sleep 5
 clear
 # tree colors the folders in bold blue
 export LS_COLORS="di=01;34"
-# the folders down to src/main/java, plus the JeKa files and the resources (application.properties, logback.xml)
-run_raw "tree -L 4 --dirsfirst --noreport -P 'jeka*|*.properties|*.xml' -I 'com|model|service|user-*'"
+# the folders down to src/main/java, plus the JeKa files, the resources (application.properties, logback.xml) and
+# the Node.js build files of the Angular app (app-js/package.json, app-js/angular.json)
+run_raw "tree -L 4 --dirsfirst --noreport -P 'jeka*|*.properties|*.xml|package.json|angular.json' -I 'com|model|service|user-*'"
 sleep 5
 
 # render.sh plays the part from a comment containing "(sped up <n>x)" to the next comment <n> times faster
