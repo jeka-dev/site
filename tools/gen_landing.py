@@ -146,7 +146,95 @@ class Db extends KBean {
     }
 }"""
 
-for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE):
+# The "Your CI, in Java." section: the workflow keeps its steps, each one a JeKa call, and the logic is a KBean of
+# jeka-src. Checked against the JeKa docs: './jeka' in GitHub Actions and no setup-java step (docs/how-to/network-ci.md),
+# a KBean named after its class ('Ci' is 'ci'), public void methods as commands, possibly throwing checked exceptions
+# (docs/tutorials/basics.md), @JkDep, @JkPropValue, @JkDoc, KBean.load, JkProject.getVersion (core/src/main/java).
+# Jackson 2.23.1 is the latest on Maven Central when written.
+CI_YAML = """# .github/workflows/ci.yml, or .gitlab-ci.yml
+steps:
+  - uses: actions/checkout@v4
+  - run: ./jeka project: test pack   # build and test
+  - run: ./jeka ci: checkRelease     # Java: checks the changelog
+  - run: ./jeka ci: deploy           # Java: calls the deploy API"""
+
+CI_JAVA = """@JkDep("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+class Ci extends KBean {
+
+    @JkPropValue("DEPLOY_TOKEN")
+    public String token;
+
+    @JkDoc("Fails if the changelog misses this version")
+    public void checkRelease() throws IOException {
+        String log = Files.readString(Path.of("CHANGELOG.md"));
+        if (!log.contains("## " + version())) {
+            throw new IllegalStateException("No changelog entry");
+        }
+    }
+
+    @JkDoc("Deploys this version to staging")
+    public void deploy() throws Exception {
+        String body = new ObjectMapper().writeValueAsString(
+                Map.of("app", "shop", "version", version()));
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://deploy.acme.com/api"))
+                .header("Authorization", "Bearer " + token)
+                .POST(BodyPublishers.ofString(body))
+                .build();
+        HttpClient.newHttpClient()
+                .send(request, BodyHandlers.discarding());
+    }
+
+    private String version() {
+        return load(ProjectKBean.class).project.getVersion()
+                .getValue();
+    }
+}"""
+
+CI_ONE_STEP = """- run: ./jeka project: test pack ci: checkRelease ci: deploy"""
+
+CI_STEPS = """- run: ./jeka project: test pack
+- run: ./jeka ci: checkRelease
+- run: ./jeka ci: deploy"""
+
+
+def _yaml(src):
+    """Highlight a short YAML file: comments, keys and values."""
+    out = []
+    for line in src.split("\n"):
+        code, _, comment = line.partition("#") if not line.lstrip().startswith("#") else ("", "", line[1:])
+        comment = f'<span class="snippet-token-comment">#{_esc(comment)}</span>' if (comment or "#" in line) else ""
+        m = re.match(r"^(\s*-?\s*)([\w-]+)(:)(.*)$", code)
+        if m:
+            code = (_esc(m.group(1)) + f'<span class="snippet-token-key">{_esc(m.group(2))}</span>:'
+                    + (f'<span class="snippet-token-value">{_esc(m.group(4))}</span>' if m.group(4) else ""))
+        else:
+            code = f'<span class="snippet-token-value">{_esc(code)}</span>' if code.strip() else _esc(code)
+        out.append(code + comment)
+    return "\n".join(out)
+
+
+CI_CARDS = [
+    dict(file=".github/workflows/ci.yml", title="Your CI keeps its stages",
+         legend="Each step is one JeKa call, so the CI still shows the stages and their progress. Switching CI provider "
+                "changes these few lines, not the logic.",
+         code=_yaml(CI_YAML)),
+    dict(file="jeka-src/Ci.java", title="The logic is Java",
+         legend="No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, unit-tested in "
+                "<code>jeka-src</code>. <code>jeka ci: deploy</code> on your laptop does what the pipeline does.",
+         code=_java(CI_JAVA)),
+]
+
+CI_SPLIT_CARDS = [
+    dict(file="One step", title="Simple, as on your laptop",
+         legend="JeKa chains the commands in one call. A failure means reading one log.",
+         code=_yaml(CI_ONE_STEP)),
+    dict(file="One step per stage", title="See where it breaks",
+         legend="The CI shows each stage, its time, and can rerun one.",
+         code=_yaml(CI_STEPS)),
+]
+
+for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE, CI_YAML, CI_JAVA, CI_ONE_STEP, CI_STEPS):
     _long = [l for l in _ex.split("\n") if len(l) > 66]
     assert not _long, f"lines too long for a code card: {_long}"
 
@@ -201,6 +289,7 @@ assert BUILD_LINES["jeka"] == 12, BUILD_LINES
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
 QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
+DOCS_URL = "https://jeka-dev.github.io/jeka"
 BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
 
 NAV = [("GitHub", "https://github.com/jeka-dev/jeka", True),
@@ -227,13 +316,12 @@ PILLARS = [
               "images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, "
               "JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.",
          tags=["Native", "Docker", "Apache 2.0"]),
-    dict(icon="bi-git", title="Ship from source, no binaries",
-         text="Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code> "
-              "clones and builds it on the first run, with the JDK it needs, then reuses the build. "
-              "<code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native "
-              "executable, and <code>app: update</code> keeps it current. Repositories outside "
-              "<code>jeka-dev</code> run only once you've trusted them.",
-         tags=["Run from Git", "app: install", "Native"]),
+    dict(icon="bi-terminal", title="Your CI logic, as a tested Java project",
+         text="Move the bash out of your pipeline: each CI step calls a KBean, written in plain Java with any library "
+              "from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; "
+              "switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, "
+              'or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.',
+         tags=["CI", "Pure Java", "Tested"]),
 ]
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
@@ -419,6 +507,13 @@ DEMO_JS = """<script>
             playActive(true);
         });
     });
+    // Links such as 'Watch it run' show the demo section on the tab they name
+    document.querySelectorAll('[data-demo-tab]').forEach(function (link) {
+        link.addEventListener('click', function () {
+            var tab = document.getElementById(link.getAttribute('data-demo-tab'));
+            if (tab) tab.click();
+        });
+    });
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (entries) {
             visible = entries[0].isIntersecting;
@@ -576,6 +671,10 @@ section{padding:120px 0}
 .bar span:first-child{white-space:nowrap}
 .case{display:flex;gap:28px;align-items:center;margin-top:96px}
 .case-logo{width:96px;flex-shrink:0}
+.case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
+.bonus .case{margin-top:0}
+.ci-split{margin-top:56px;max-width:none}
+.ci-split-grid{margin-top:24px}
 .case h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
 .case .sec-sub{font-size:17px;max-width:none}
 .case .sec-sub a{color:var(--violet);font-weight:600}
@@ -633,6 +732,14 @@ def bold():
                 <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p>{f'<p class="note">{s["note"]}</p>' if s.get("note") else ""}</header>
                 {code(s["code"])}
             </article>""" for s in CODE_CARDS)
+
+    def card(s):
+        return f"""<article class="code-card">
+                <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p></header>
+                {code(s["code"])}
+            </article>"""
+    ci_cards = "\n            ".join(card(c) for c in CI_CARDS)
+    ci_split_cards = "\n            ".join(card(c) for c in CI_SPLIT_CARDS)
 
     def bench_card(b):
         top = max(v for _, v, _ in b["rows"])
@@ -747,6 +854,21 @@ def bold():
     </div>
 </section>
 
+<section class="code-sec" id="ci">
+    <div class="wrap">
+        <h2 class="sec-title">Your CI, in Java.</h2>
+        <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
+            YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
+        <div class="code-grid">
+            {ci_cards}
+        </div>
+        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
+        <div class="code-grid ci-split-grid">
+            {ci_split_cards}
+        </div>
+    </div>
+</section>
+
 <section class="code-sec" id="code">
     <div class="wrap">
         <h2 class="sec-title">Show me the code.</h2>
@@ -782,6 +904,23 @@ def bold():
         <div class="bench-note">
             <p><b>Gradle still wins when tests are up to date:</b> it skips them (5.8&nbsp;s), where JeKa compiles the test sources again (15.0&nbsp;s). With nothing to rebuild and no tests, JeKa takes 2.4&nbsp;s, Gradle 5.0&nbsp;s.</p>
             <a href="{ANDROID_URL}#benchmark">Read the port notes &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<section class="bonus" id="from-source">
+    <div class="wrap">
+        <div class="case">
+            <i class="bi bi-git case-icon"></i>
+            <div>
+                <h3><span class="case-tag">Bonus</span> Ship tools from source.</h3>
+                <p class="sec-sub">Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code>
+                    clones and builds it on the first run, with the JDK it needs, then reuses the build.
+                    <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable,
+                    and <code>app: update</code> keeps it current. Repositories outside <code>jeka-dev</code> run only once
+                    you've trusted them. <a href="#demo" data-demo-tab="tab-git">Watch it run</a> or
+                    <a href="{DOCS_URL}/tutorials/source-runnable-apps/">read the tutorial</a>.</p>
+            </div>
         </div>
     </div>
 </section>
