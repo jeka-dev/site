@@ -413,8 +413,8 @@ ANDROID_BENCH = [
 
 
 # ---------------------------------------------------------------- "Built to last" block
-# Only facts anyone can check. Left out until backed (jeka-dev/jeka#681): the OW2 wording and logo (to be confirmed by
-# OW2), and "no lock-in" (needs a tested migration back to Maven or Gradle, jeka-dev/jeka#680).
+# Only facts anyone can check. The maintainer confirmed the OW2 wording and logo. Left out until backed
+# (jeka-dev/jeka#681): "no lock-in" (needs a tested migration back to Maven or Gradle).
 REPO_URL = "https://github.com/jeka-dev/jeka"
 
 
@@ -444,7 +444,7 @@ MONTHS = ("January February March April May June July August September October N
 RELEASES = releases()
 _first, _last = date.fromisoformat(RELEASES["first"]), date.fromisoformat(RELEASES["last"])
 
-# (icon, figure, caption, link)
+# (icon or image, figure, caption, link)
 LASTING = [
     ("bi-calendar-check", "Since 2015", "On GitHub since April 2015, first under the name Jerkar.",
      f"{REPO_URL}/graphs/contributors"),
@@ -452,9 +452,15 @@ LASTING = [
      f"Published since {MONTHS[_first.month - 1]} {_first.year}, the last on "
      f"{_last.day} {MONTHS[_last.month - 1]} {_last.year}.", f"{REPO_URL}/releases"),
     ("bi-shield-check", "Apache 2.0", "Use it, fork it, ship it: the license lets you.", f"{REPO_URL}/blob/master/LICENSE"),
+    ("img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg", "Supported by OW2", "The open-source software consortium.",
+     "https://projects.ow2.org/view/jeka"),
 ]
 LASTING_AGENTS = ("<b>Maintained with AI agents.</b> The project's knowledge, rules and release checks are written down in "
                   "the repo, so anyone, human or agent, can pick them up.")
+
+# Advice, not a result: no claim about success, tests or JARs without published migrations (jeka-dev/jeka#680).
+MIGRATING = ("<b>Coming from Maven or Gradle?</b> Ask your coding agent to migrate the build: <code>jeka --help</code> gives "
+             "it the documentation. Your current build files can stay in place while you compare.")
 
 
 # ---------------------------------------------------------------- shared HTML helpers
@@ -715,11 +721,11 @@ section{padding:120px 0}
 .p0 p,.p2 p,.p3 p{opacity:.9}
 .lasting{margin-top:96px}
 .lasting h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0}
-.lasting-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
-.lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 28px;text-decoration:none;transition:border-color .2s}
+.lasting-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:28px}
+.lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 24px;text-decoration:none;transition:border-color .2s}
 .lasting-fact:hover{border-color:var(--violet)}
-.lasting-fact i{font-size:28px;color:var(--violet)}
-.lasting-fact b{display:block;margin:10px 0 6px;font:700 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em}
+.lasting-fact i,.lasting-fact img{display:block;height:32px;font-size:28px;line-height:32px;color:var(--violet)}
+.lasting-fact b{display:block;margin:10px 0 6px;font:700 24px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em}
 .lasting-fact span{display:block;font-size:15px;color:var(--muted)}
 .code-sec{background:var(--navy);color:#fff}
 .code-sec .sec-sub{color:#b9b4d9}
@@ -747,6 +753,7 @@ section{padding:120px 0}
 .bar.jeka{color:var(--violet)}.bar.jeka .fill{background:var(--violet)}.bar.jeka .val{color:var(--violet);font-weight:700}
 .bench-note{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:22px;padding:24px 32px;border-radius:24px;background:var(--lilac)}
 .bench-note p{margin:0;max-width:70ch}
+.bench-note code{font:.9em 'JetBrains Mono',monospace}
 .bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
 .bench-card.wide .bar{grid-template-columns:150px 1fr 78px}
 .bar span:first-child{white-space:nowrap}
@@ -813,8 +820,10 @@ def bold():
     pillars = "\n            ".join(
         f'<div class="pillar p{i}"><span class="n">0{i + 1}</span><i class="bi {p["icon"]}"></i><h3>{p["title"]}</h3><p>{p["text"]}</p></div>'
         for i, p in enumerate(PILLARS))
+    def icon(ic):
+        return f'<img src="{ic}" alt="">' if ic.startswith("img/") else f'<i class="bi {ic}"></i>'
     lasting = "\n                ".join(
-        f'<a class="lasting-fact" href="{href}" target="_blank" rel="noopener"><i class="bi {ic}"></i><b>{big}</b><span>{small}</span></a>'
+        f'<a class="lasting-fact" href="{href}" target="_blank" rel="noopener">{icon(ic)}<b>{big}</b><span>{small}</span></a>'
         for ic, big, small, href in LASTING)
     cards = "\n            ".join(f"""<article class="code-card">
                 <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p>{f'<p class="note">{s["note"]}</p>' if s.get("note") else ""}</header>
@@ -882,6 +891,10 @@ def bold():
         <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
         <div class="pillars">
             {pillars}
+        </div>
+        <div class="bench-note" id="migrating">
+            <p>{MIGRATING}</p>
+            <a href="{DOCS_URL}/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
         </div>
         <div class="lasting" id="built-to-last">
             <h3>Built to last.</h3>

@@ -98,11 +98,11 @@ section{padding:120px 0}
 .p0 p,.p2 p,.p3 p{opacity:.9}
 .lasting{margin-top:96px}
 .lasting h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0}
-.lasting-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
-.lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 28px;text-decoration:none;transition:border-color .2s}
+.lasting-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:28px}
+.lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 24px;text-decoration:none;transition:border-color .2s}
 .lasting-fact:hover{border-color:var(--violet)}
-.lasting-fact i{font-size:28px;color:var(--violet)}
-.lasting-fact b{display:block;margin:10px 0 6px;font:700 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em}
+.lasting-fact i,.lasting-fact img{display:block;height:32px;font-size:28px;line-height:32px;color:var(--violet)}
+.lasting-fact b{display:block;margin:10px 0 6px;font:700 24px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em}
 .lasting-fact span{display:block;font-size:15px;color:var(--muted)}
 .code-sec{background:var(--navy);color:#fff}
 .code-sec .sec-sub{color:#b9b4d9}
@@ -130,6 +130,7 @@ section{padding:120px 0}
 .bar.jeka{color:var(--violet)}.bar.jeka .fill{background:var(--violet)}.bar.jeka .val{color:var(--violet);font-weight:700}
 .bench-note{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:22px;padding:24px 32px;border-radius:24px;background:var(--lilac)}
 .bench-note p{margin:0;max-width:70ch}
+.bench-note code{font:.9em 'JetBrains Mono',monospace}
 .bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
 .bench-card.wide .bar{grid-template-columns:150px 1fr 78px}
 .bar span:first-child{white-space:nowrap}
@@ -252,12 +253,17 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
             <div class="pillar p2"><span class="n">03</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
             <div class="pillar p3"><span class="n">04</span><i class="bi bi-terminal"></i><h3>Your CI logic, as a tested Java project</h3><p>Move the bash out of your pipeline: each CI step calls a KBean, written in plain Java with any library from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.</p></div>
         </div>
+        <div class="bench-note" id="migrating">
+            <p><b>Coming from Maven or Gradle?</b> Ask your coding agent to migrate the build: <code>jeka --help</code> gives it the documentation. Your current build files can stay in place while you compare.</p>
+            <a href="https://jeka-dev.github.io/jeka/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
+        </div>
         <div class="lasting" id="built-to-last">
             <h3>Built to last.</h3>
             <div class="lasting-facts">
                 <a class="lasting-fact" href="https://github.com/jeka-dev/jeka/graphs/contributors" target="_blank" rel="noopener"><i class="bi bi-calendar-check"></i><b>Since 2015</b><span>On GitHub since April 2015, first under the name Jerkar.</span></a>
                 <a class="lasting-fact" href="https://github.com/jeka-dev/jeka/releases" target="_blank" rel="noopener"><i class="bi bi-tags"></i><b>139 releases</b><span>Published since October 2023, the last on 20 December 2026.</span></a>
                 <a class="lasting-fact" href="https://github.com/jeka-dev/jeka/blob/master/LICENSE" target="_blank" rel="noopener"><i class="bi bi-shield-check"></i><b>Apache 2.0</b><span>Use it, fork it, ship it: the license lets you.</span></a>
+                <a class="lasting-fact" href="https://projects.ow2.org/view/jeka" target="_blank" rel="noopener"><img src="img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg" alt=""><b>Supported by OW2</b><span>The open-source software consortium.</span></a>
             </div>
             <div class="bench-note">
                 <p><b>Maintained with AI agents.</b> The project's knowledge, rules and release checks are written down in the repo, so anyone, human or agent, can pick them up.</p>
