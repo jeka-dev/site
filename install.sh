@@ -55,11 +55,16 @@ download_and_unpack() {
       gzip -cd "$temp_file" | tar xf - -C "$dir"
   else
     unzip -q -o -j "$temp_file" -d "$dir"
+    # The guide printed by 'jeka --llms' is read from 'doc', next to the directory of the jeka script
+    if [ -f "$dir/llms-full.txt" ]; then
+      mkdir -p "$(dirname "$dir")/doc"
+      mv -f "$dir/llms-full.txt" "$(dirname "$dir")/doc/llms-full.txt"
+    fi
     # 'unzip' restores the modes stored in the archive as is: some distributions store 'rwxrwxrwx' for scripts
     local entry
     unzip -Z1 "$temp_file" | while IFS= read -r entry; do
       case "$entry" in
-        */) ;;
+        */|doc/*) ;;
         *) chmod go-w "$dir/${entry##*/}" ;;
       esac
     done
