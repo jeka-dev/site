@@ -33,6 +33,17 @@ jobs:
       - name: Real install, as documented
         run: |
           iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install check"
+      - name: Guide for AI agents
+        continue-on-error: true
+        run: |
+          cmd /c "$env:USERPROFILE\.jeka\bin\jeka --llms > llms.txt 2> err.txt"
+          "exit $LASTEXITCODE"; Get-Content llms.txt -TotalCount 5; Get-Content err.txt -TotalCount 12
+          dir "$env:USERPROFILE\.jeka\bin", "$env:USERPROFILE\.jeka"
+      - name: Former script
+        continue-on-error: true
+        run: |
+          $env:JEKA_USER_HOME = "$env:RUNNER_TEMP\oldhome"
+          iex "& { $(Get-Content .github/old.ps1 -Raw -Encoding UTF8) } install"
   unix:
     runs-on: ${{ matrix.os }}
     strategy: { fail-fast: false, matrix: { os: [ macos-latest, ubuntu-latest ] } }
@@ -40,3 +51,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: touch ~/.bashrc ~/.zshrc; cat install.sh | /bin/bash -s - install check
+      - run: ~/.jeka/bin/jeka --llms | head -5
