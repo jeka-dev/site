@@ -32,12 +32,13 @@ jobs:
           exit 0
       - name: Real install, as documented
         run: |
-          iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install check"
+          if ("${{ matrix.shell }}" -eq "pwsh") { iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install" } else { iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install check" }
       - name: Guide for AI agents
-        continue-on-error: true
         run: |
+          if ("${{ matrix.shell }}" -eq "pwsh") { $env:PSModulePath = "" }
           cmd /c "$env:USERPROFILE\.jeka\bin\jeka --llms > llms.txt 2> err.txt"
-          "exit $LASTEXITCODE"; Get-Content llms.txt -TotalCount 5; Get-Content err.txt -TotalCount 12
+          "exit $LASTEXITCODE"; $c = $LASTEXITCODE; Get-Content llms.txt -TotalCount 5; Get-Content err.txt -TotalCount 12
+          if ($c -ne 0) { exit 1 }
           dir "$env:USERPROFILE\.jeka\bin", "$env:USERPROFILE\.jeka"
       - name: Former script
         continue-on-error: true
@@ -51,4 +52,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: touch ~/.bashrc ~/.zshrc; cat install.sh | /bin/bash -s - install check
-      - run: ~/.jeka/bin/jeka --llms | head -5
+      - run: ~/.jeka/bin/jeka --llms > g.txt; head -4 g.txt
