@@ -167,7 +167,7 @@ class ZipExtractor {
     Remove-Item -Path $tempDir
     Expand-Archive -Path $zipFile -DestinationPath $tempDir -Force
     $subDirs = Get-ChildItem -Path $tempDir -Directory
-    $root = $tempDir + "\" + $subDirs[0]
+    $root = $subDirs[0].FullName
     Move-Item -Path $root -Destination $this.dir -Force
     Remove-Item -Path $zipFile
     Remove-Item -Path $tempDir -Recurse
