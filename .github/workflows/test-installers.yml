@@ -1,0 +1,42 @@
+name: Test installers
+on: { push: { branches: [ test-installers ] } }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { shell: [ powershell, pwsh ] } }
+    defaults: { run: { shell: "${{ matrix.shell }}" } }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with 429 answered 3 times to each request
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          curl.exe -sLf -o distrib.zip https://github.com/jeka-dev/jeka/releases/download/0.12.1/distrib.zip
+          $p = Start-Process python -ArgumentList ".github/fake.py 8123 3 distrib.zip" -PassThru -RedirectStandardError srv.log
+          Start-Sleep 3
+          $env:JEKA_USER_HOME = "$env:RUNNER_TEMP\fakehome"
+          $s = (Get-Content install.ps1 -Raw -Encoding UTF8).Replace("https://repo1.maven.org/maven2", "http://127.0.0.1:8123")
+          iex "& { $s } install"
+          Stop-Process $p
+          Get-Content srv.log
+          dir "$env:JEKA_USER_HOME\bin"
+          if (!(Test-Path "$env:JEKA_USER_HOME\bin\jeka.ps1")) { exit 1 }
+          if ((Get-Content srv.log).Count -ne 8) { exit 1 }
+      - name: A 404 fails at once
+        run: |
+          $s = (Get-Content install.ps1 -Raw -Encoding UTF8).Replace("maven-metadata.xml", "missing.xml")
+          $t = Get-Date
+          try { iex "& { $s } install"; $ok = $true } catch { $ok = $false; Write-Host "Failed as expected: $_" }
+          if ($ok -or ((Get-Date) - $t).TotalSeconds -gt 20) { exit 1 }
+          exit 0
+      - name: Real install, as documented
+        run: |
+          iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install check"
+  unix:
+    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [ macos-latest, ubuntu-latest ] } }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: touch ~/.bashrc ~/.zshrc; cat install.sh | /bin/bash -s - install check
