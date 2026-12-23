@@ -168,7 +168,9 @@ class ZipExtractor {
     Expand-Archive -Path $zipFile -DestinationPath $tempDir -Force
     $subDirs = Get-ChildItem -Path $tempDir -Directory
     $root = $subDirs[0].FullName
-    Move-Item -Path $root -Destination $this.dir -Force
+    # Copies over the files of the installed version: moving the directory would put it inside the existing one
+    $null = [System.IO.Directory]::CreateDirectory($this.dir)
+    Copy-Item -Path (Join-Path $root "*") -Destination $this.dir -Recurse -Force
 
     # The guide printed by 'jeka --llms' is read from 'doc', next to the directory of the jeka script
     $guide = Join-Path $tempDir "doc\llms-full.txt"

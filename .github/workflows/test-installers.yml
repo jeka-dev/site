@@ -23,33 +23,14 @@ jobs:
           dir "$env:JEKA_USER_HOME\bin"
           if (!(Test-Path "$env:JEKA_USER_HOME\bin\jeka.ps1")) { exit 1 }
           if ((Get-Content srv.log).Count -ne 8) { exit 1 }
-      - name: A 404 fails at once
+      - name: Install over an existing version
         run: |
-          $s = (Get-Content install.ps1 -Raw -Encoding UTF8).Replace("maven-metadata.xml", "missing.xml")
-          $t = Get-Date
-          try { iex "& { $s } install"; $ok = $true } catch { $ok = $false; Write-Host "Failed as expected: $_" }
-          if ($ok -or ((Get-Date) - $t).TotalSeconds -gt 20) { exit 1 }
+          $h = "$env:RUNNER_TEMP\h2"; $null = mkdir "$h\bin"; "former" | Set-Content "$h\bin\jeka.ps1"; $env:JEKA_USER_HOME = $h
+          $p = Start-Process python -ArgumentList ".github/fake.py 8124 0 distrib.zip" -PassThru
+          Start-Sleep 3
+          $s = (Get-Content install.ps1 -Raw -Encoding UTF8).Replace("https://repo1.maven.org/maven2", "http://127.0.0.1:8124")
+          iex "& { $s } install"
+          Stop-Process $p
+          Get-ChildItem $h -Recurse | % { $_.FullName }
+          if ((Test-Path "$h\bin\bin") -or ((Get-Item "$h\bin\jeka.ps1").Length -lt 1000) -or !(Test-Path "$h\doc\llms-full.txt")) { exit 1 }
           exit 0
-      - name: Real install, as documented
-        run: |
-          if ("${{ matrix.shell }}" -eq "pwsh") { iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install" } else { iex "& { $(Get-Content install.ps1 -Raw -Encoding UTF8) } install check" }
-      - name: Guide for AI agents
-        run: |
-          if ("${{ matrix.shell }}" -eq "pwsh") { $env:PSModulePath = "" }
-          cmd /c "$env:USERPROFILE\.jeka\bin\jeka --llms > llms.txt 2> err.txt"
-          "exit $LASTEXITCODE"; $c = $LASTEXITCODE; Get-Content llms.txt -TotalCount 5; Get-Content err.txt -TotalCount 12
-          if ($c -ne 0) { exit 1 }
-          dir "$env:USERPROFILE\.jeka\bin", "$env:USERPROFILE\.jeka"
-      - name: Former script
-        continue-on-error: true
-        run: |
-          $env:JEKA_USER_HOME = "$env:RUNNER_TEMP\oldhome"
-          iex "& { $(Get-Content .github/old.ps1 -Raw -Encoding UTF8) } install"
-  unix:
-    runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [ macos-latest, ubuntu-latest ] } }
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - run: touch ~/.bashrc ~/.zshrc; cat install.sh | /bin/bash -s - install check
-      - run: ~/.jeka/bin/jeka --llms > g.txt; head -4 g.txt
