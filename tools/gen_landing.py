@@ -393,6 +393,7 @@ TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
          ("JavaFX", README.format("javafx-plugin"), "javafx.png"),
          ("SpotBugs", README.format("spotbugs-plugin"), "spotbugs.png"),
          ("Checkstyle", README.format("checkstyle-plugin"), "checkstyle.png"),
+         ("PMD", README.format("pmd-plugin"), "pmd.png"),
          ("PIT", README.format("pitest-plugin"), "pitest.png")]
 # An entry can take an optional 4th field, a badge shown on the card (e.g. "Preview").
 # Only list technologies JeKa supports today, or about to with a "Soon" badge (Spotless, OWASP): Android stays out until
