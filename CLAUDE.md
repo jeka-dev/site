@@ -41,6 +41,10 @@ To preview locally, serve the repo root with any static server, for example `pyt
 - The schema.org block (`application/ld+json`) is written in `index.html`; `gen_landing.py` copies it. Run it again after a change.
 - `img/social-card.png` (1200 × 630) is the preview shown when a page is shared: a screenshot of the hero of `landing-bold.html`, without its menu and buttons.
 
+## Audience
+
+- Both pages load the GoatCounter script (account `jeka`): at the end of `index.html`, and from `COUNTER` in `tools/gen_landing.py`. `README.md` tells where to read the traffic.
+
 ## Landing page messaging
 
 - Core positioning: "The build tool that speaks Java", "Drop XML and DSLs", "Configure with properties. Customize with Java."

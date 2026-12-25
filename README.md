@@ -17,5 +17,10 @@ https://www.svgbackgrounds.com/set/free-svg-backgrounds-and-patterns/
 The data starts on 25 December 2026, when the sites were declared, and comes with a delay of a few days. It covers Google
 searches only: visits from GitHub, LinkedIn or a typed address are not in it.
 
+**All the visits of jeka.dev: [jeka.goatcounter.com](https://jeka.goatcounter.com)**, with the GoatCounter account of
+support@jeka.dev. It shows the pages viewed, where visitors come from, their country and browser, since 25 December 2026. It uses no
+cookie, and visitors with an ad blocker may not be counted. `/` is `index.html`, and `/landing-bold.html` the next home page. The
+documentation is not counted.
+
 **On GitHub**: the [traffic of jeka-dev/jeka](https://github.com/jeka-dev/jeka/graphs/traffic) shows the visits, clones
 and referring sites of the last 14 days.

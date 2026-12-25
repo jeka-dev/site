@@ -567,6 +567,12 @@ def footer(cls):
 """
 
 
+# Audience, without cookie: https://jeka.goatcounter.com. GoatCounter names a page after its canonical URL, which is the
+# home page here: the real path tells the two pages apart.
+COUNTER = """<script>window.goatcounter = {path: function () { return location.pathname; }};</script>
+<script data-goatcounter="https://jeka.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+"""
+
 SMOOTH = """<script>
 document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
@@ -1078,7 +1084,7 @@ def bold():
 {SMOOTH}
 {MENU_JS}
 {DEMO_JS}
-</body>
+{COUNTER}</body>
 </html>
 """
 
