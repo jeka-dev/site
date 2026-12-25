@@ -888,7 +888,7 @@ def bold():
     return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
 <header>
     <div class="wrap">
-        <a class="brand" href="#"><img src="img/knight-white.svg" alt=""> JeKa</a>
+        <a class="brand" href="#"><img src="img/knight-gradient.svg" alt=""> JeKa</a>
         <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
         <nav id="site-nav">
             {nav_links()}
