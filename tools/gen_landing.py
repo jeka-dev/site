@@ -409,18 +409,6 @@ TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
 # An entry can take an optional 4th field, a badge shown on the card (e.g. "Preview").
 # Only list technologies JeKa supports today, or about to with a "Soon" badge (Spotless, OWASP): Android stays out until
 # its plugin is released.
-
-# A real Android app ported from Gradle to JeKa with the Android plugin: AntennaPod, 36 modules.
-# Figures from JEKA_PORT.md of jeka-dev/port-AntennaPod, GitHub Actions run 49236384197 (ubuntu-latest, 4 CPUs),
-# median of 3 runs, JeKa 0.11.80 master b08bc40, Android plugin b1d4e1b. Keep its caveat next to them: Gradle skips
-# up-to-date tests (5.8 s) where JeKa still recompiles the test sources (15.0 s).
-ANDROID_URL = "https://github.com/jeka-dev/port-AntennaPod/blob/jeka-build/JEKA_PORT.md"
-ANDROID_BENCH = [
-    dict(title="Debug APK, no cache", ctx="From scratch, as on a new CI runner with the dependencies downloaded: Gradle's daemon is stopped first",
-         rows=[("Gradle", 155.1, "155.1 s"), ("JeKa", 91.0, "91.0 s")]),
-    dict(title="Debug APK and unit tests", ctx="From scratch, 17 tested modules, Robolectric",
-         rows=[("Gradle", 224.9, "224.9 s"), ("JeKa", 87.7, "87.7 s"), ("Gradle, no daemon", 264.1, "264.1 s")]),
-]
 # The cards wrap in centred rows (CSS .techs), so any count works: an incomplete last row is centred.
 
 
@@ -789,10 +777,8 @@ section{padding:120px 0}
 .bench-note p{margin:0;max-width:70ch}
 .bench-note code{font:.9em 'JetBrains Mono',monospace}
 .bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
-.bench-card.wide .bar{grid-template-columns:150px 1fr 78px}
 .bar span:first-child{white-space:nowrap}
 .case{display:flex;gap:28px;align-items:center;margin-top:96px}
-.case-logo{width:96px;flex-shrink:0}
 .case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
 .case-icon.violet{color:var(--violet)}
 .bonus .case{margin-top:0}
@@ -809,7 +795,7 @@ section{padding:120px 0}
 .case + .bench{margin-top:36px}
 .tech{position:relative}
 .tech-badge{position:absolute;top:8px;right:8px;font:700 10px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--yellow);color:var(--ink)}
-@media (max-width:520px){.case{flex-direction:column;align-items:flex-start;gap:14px}.case-logo{width:64px}.bench-card.wide .bar{grid-template-columns:118px 1fr 60px;font-size:13px;gap:8px}}
+@media (max-width:520px){.case{flex-direction:column;align-items:flex-start;gap:14px}}
 .pillar p a{color:inherit;text-underline-offset:3px}
 .techs{--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:56px}
 .tech{flex:0 0 calc((100% - (var(--cols) - 1) * 18px) / var(--cols));display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px solid #ece8fb;transition:all .2s}
@@ -879,12 +865,9 @@ def bold():
             f'<div class="bar{" jeka" if tool == "JeKa" else ""}"><span>{tool}</span>'
             f'<span class="track"><span class="fill" style="display:block;width:{v / top * 100:.1f}%"></span></span>'
             f'<span class="val">{label}</span></div>' for tool, v, label in b["rows"])
-        return f'<div class="bench-card{extra}"><h3>{b["title"]}</h3><p class="ctx">{b["ctx"]}</p>{bars}</div>'
-    extra = ""
+        return f'<div class="bench-card"><h3>{b["title"]}</h3><p class="ctx">{b["ctx"]}</p>{bars}</div>'
     bench = "\n            ".join(bench_card(b) for b in BENCH)
     agent_bench = "\n            ".join(bench_card(b) for b in AGENT_BENCH)
-    extra = " wide"
-    android_bench = "\n            ".join(bench_card(b) for b in ANDROID_BENCH)
     return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
 <header>
     <div class="wrap">
@@ -1036,21 +1019,6 @@ def bold():
         <div class="bench-note">
             <p><b>Less time, more tokens.</b> Sonnet 5.6 gives the same picture: 244&nbsp;s in builds with JeKa, 398&nbsp;s with Maven, 369&nbsp;s with Gradle, for 2.66M tokens against 2.49M and 2.20M. The models know Maven and Gradle far better than JeKa, whose guide they read along the way. Times vary from one session to another, and their ranges overlap.</p>
             <a href="{AGENT_BENCH_URL}">Read the agent report &rarr;</a>
-        </div>
-
-        <div class="case">
-            <img class="case-logo" src="img/3rdParty/android.svg" alt="">
-            <div>
-                <h3><span class="case-tag">Experimental</span> A real Android app.</h3>
-                <p class="sec-sub"><a href="https://github.com/jeka-dev/port-AntennaPod">AntennaPod</a>, the open-source podcast app, ported from Gradle to JeKa with an experimental Android plugin, not released yet: 36 modules, flavors, View Binding, R8, Lint, Checkstyle, SpotBugs, unit and instrumented tests. The app runs and its instrumented tests pass. GitHub Actions, median of 3 runs.</p>
-            </div>
-        </div>
-        <div class="bench">
-            {android_bench}
-        </div>
-        <div class="bench-note">
-            <p><b>Gradle still wins when tests are up to date:</b> it skips them (5.8&nbsp;s), where JeKa compiles the test sources again (15.0&nbsp;s). With nothing to rebuild and no tests, JeKa takes 2.4&nbsp;s, Gradle 5.0&nbsp;s.</p>
-            <a href="{ANDROID_URL}#benchmark">Read the port notes &rarr;</a>
         </div>
     </div>
 </section>
