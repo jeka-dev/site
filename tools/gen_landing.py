@@ -329,7 +329,7 @@ PILLARS = [
               "with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they "
               "read the real API instead of recalling it. In full coding sessions, they finished sooner with JeKa: a median of 11% less "
               "time than with Gradle on Opus 5.6, 19% less than with Maven on Sonnet 5.6. They also used more tokens "
-              f'(<a href="{AGENT_BENCH_URL}">benchmark</a>).',
+              f'(<a href="#agents">see the figures</a>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
          text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
@@ -361,11 +361,18 @@ BENCH = [
          rows=[("Maven", 53, "53 s"), ("JeKa", 15, "15 s"), ("Gradle", 60, "60 s"), ("Mill", 33, "33 s")]),
     dict(title="JAR build, warm", ctx="Workstation, caches and daemons warm",
          rows=[("Maven", 5.4, "5.4 s"), ("JeKa", 4.3, "4.3 s"), ("Gradle", 4.0, "4.0 s"), ("Mill", 7.1, "7.1 s")]),
-    # From the agent benchmark (campaign of 25 December 2026, JeKa 0.12.4), not from the build benchmark. No figure on
-    # the tokens of a build's output: in these sessions, agents filter it, and read more of it with JeKa.
-    dict(title="Full agent session", ctx="Opus 5.6 creates a Spring Boot app, then evolves it, in 8 steps. Median of 5 sessions, whose ranges "
-             f'overlap; JeKa used the most tokens. <a href="{AGENT_BENCH_URL}">Agent benchmark</a>',
+]
+
+# Figures from the agent benchmark (campaigns of 25 December 2026, JeKa 0.12.4, medium effort, 5 sessions per tool and
+# model). The bars are the medians with Opus 5.6; those with Sonnet 5.6 are in the text under them. Always show the
+# tokens with the times: JeKa uses the most. No figure on the size of a build's output: agents filter it.
+AGENT_BENCH = [
+    dict(title="Time in builds", ctx="All the build commands run by the agent",
+         rows=[("Maven", 287, "287 s"), ("JeKa", 216, "216 s"), ("Gradle", 292, "292 s")]),
+    dict(title="Whole session", ctx="From the first prompt to the last",
          rows=[("Maven", 803, "803 s"), ("JeKa", 639, "639 s"), ("Gradle", 715, "715 s")]),
+    dict(title="Tokens", ctx="Whole session, cache reads included",
+         rows=[("Maven", 1.76, "1.76M"), ("JeKa", 2.25, "2.25M"), ("Gradle", 1.61, "1.61M")]),
 ]
 
 # Each card links to the README of the JeKa plugin, extension or example when there is one, else to the
@@ -768,6 +775,7 @@ section{padding:120px 0}
 .code-card .fname{font:600 11px 'JetBrains Mono',monospace;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:block}
 .code-card pre.code{padding:20px 26px;flex:1;color:#e9e6ff}
 .bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:60px}
+.bench.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bench-card{border:2px solid #ece8fb;border-radius:24px;padding:30px 32px}
 .bench-card h3{margin:0;font-size:24px;letter-spacing:-.02em}
 .bench-card .ctx{margin:4px 0 22px;font-size:15px;color:var(--muted)}
@@ -786,6 +794,7 @@ section{padding:120px 0}
 .case{display:flex;gap:28px;align-items:center;margin-top:96px}
 .case-logo{width:96px;flex-shrink:0}
 .case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
+.case-icon.violet{color:var(--violet)}
 .bonus .case{margin-top:0}
 .bonus{background:var(--ink);color:#fff}
 .bonus .case .sec-sub{color:#c9c5e4}
@@ -819,7 +828,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
- .code-grid,.bench,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.bench,.bench.three,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
  .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
@@ -873,6 +882,7 @@ def bold():
         return f'<div class="bench-card{extra}"><h3>{b["title"]}</h3><p class="ctx">{b["ctx"]}</p>{bars}</div>'
     extra = ""
     bench = "\n            ".join(bench_card(b) for b in BENCH)
+    agent_bench = "\n            ".join(bench_card(b) for b in AGENT_BENCH)
     extra = " wide"
     android_bench = "\n            ".join(bench_card(b) for b in ANDROID_BENCH)
     return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
@@ -1005,12 +1015,27 @@ def bold():
     <div class="wrap">
         <h2 class="sec-title">Fast from a cold start.</h2>
         <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Cold runs start on a fresh machine with no daemon running: Gradle and Mill start theirs within the measured time. Warm runs keep their daemons alive. Shorter bars are better.</p>
-        <div class="bench">
+        <div class="bench three">
             {bench}
         </div>
         <div class="bench-note">
             <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
+        </div>
+
+        <div class="case" id="agents">
+            <i class="bi bi-robot case-icon violet"></i>
+            <div>
+                <h3>In the hands of an AI agent.</h3>
+                <p class="sec-sub">Another <a href="{AGENT_BENCH_URL}">open benchmark</a> gives the same work to a coding agent with each tool: create a Spring Boot app, then make it evolve, in 8 steps, starting with empty caches. Medians of 5 sessions with Opus 5.6.</p>
+            </div>
+        </div>
+        <div class="bench three">
+            {agent_bench}
+        </div>
+        <div class="bench-note">
+            <p><b>Less time, more tokens.</b> Sonnet 5.6 gives the same picture: 244&nbsp;s in builds with JeKa, 398&nbsp;s with Maven, 369&nbsp;s with Gradle, for 2.66M tokens against 2.49M and 2.20M. The models know Maven and Gradle far better than JeKa, whose guide they read along the way. Times vary from one session to another, and their ranges overlap.</p>
+            <a href="{AGENT_BENCH_URL}">Read the agent report &rarr;</a>
         </div>
 
         <div class="case">

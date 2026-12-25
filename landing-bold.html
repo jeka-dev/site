@@ -175,6 +175,7 @@ section{padding:120px 0}
 .code-card .fname{font:600 11px 'JetBrains Mono',monospace;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:block}
 .code-card pre.code{padding:20px 26px;flex:1;color:#e9e6ff}
 .bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:60px}
+.bench.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bench-card{border:2px solid #ece8fb;border-radius:24px;padding:30px 32px}
 .bench-card h3{margin:0;font-size:24px;letter-spacing:-.02em}
 .bench-card .ctx{margin:4px 0 22px;font-size:15px;color:var(--muted)}
@@ -193,6 +194,7 @@ section{padding:120px 0}
 .case{display:flex;gap:28px;align-items:center;margin-top:96px}
 .case-logo{width:96px;flex-shrink:0}
 .case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
+.case-icon.violet{color:var(--violet)}
 .bonus .case{margin-top:0}
 .bonus{background:var(--ink);color:#fff}
 .bonus .case .sec-sub{color:#c9c5e4}
@@ -226,7 +228,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
- .code-grid,.bench,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
+ .code-grid,.bench,.bench.three,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
  .demo-frame{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px}
@@ -305,7 +307,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
         <div class="pillars">
             <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Properties first, Java when you need it</h3><p>Start with zero configuration and tune standard needs in a properties file. When no plugin does what you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent write it: no plugin project to set up, nothing to publish.</p></div>
-            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they read the real API instead of recalling it. In full coding sessions, they finished sooner with JeKa: a median of 11% less time than with Gradle on Opus 5.6, 19% less than with Maven on Sonnet 5.6. They also used more tokens (<a href="https://jeka-dev.github.io/benchmark-agent-dev-loop/">benchmark</a>).</p></div>
+            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they read the real API instead of recalling it. In full coding sessions, they finished sooner with JeKa: a median of 11% less time than with Gradle on Opus 5.6, 19% less than with Maven on Sonnet 5.6. They also used more tokens (<a href="#agents">see the figures</a>).</p></div>
             <div class="pillar p2"><span class="n">03</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
             <div class="pillar p3"><span class="n">04</span><i class="bi bi-terminal"></i><h3>Your CI logic, as a tested Java project</h3><p>Move the bash out of your pipeline: each CI step calls a method, written in plain Java with any library from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.</p></div>
         </div>
@@ -491,15 +493,31 @@ org.projectlombok:lombok</code></pre>
     <div class="wrap">
         <h2 class="sec-title">Fast from a cold start.</h2>
         <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Cold runs start on a fresh machine with no daemon running: Gradle and Mill start theirs within the measured time. Warm runs keep their daemons alive. Shorter bars are better.</p>
-        <div class="bench">
+        <div class="bench three">
             <div class="bench-card"><h3>Cold start</h3><p class="ctx">First test run in a fresh sandbox, as an AI agent starts</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:53.8%"></span></span><span class="val">14.9 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:39.7%"></span></span><span class="val">11.0 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">27.7 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:71.1%"></span></span><span class="val">19.7 s</span></div></div>
             <div class="bench-card"><h3>JVM Docker image</h3><p class="ctx">GitHub Actions, no cache, median of 3 jobs</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:88.3%"></span></span><span class="val">53 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:25.0%"></span></span><span class="val">15 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">60 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:55.0%"></span></span><span class="val">33 s</span></div></div>
             <div class="bench-card"><h3>JAR build, warm</h3><p class="ctx">Workstation, caches and daemons warm</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:76.1%"></span></span><span class="val">5.4 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:60.6%"></span></span><span class="val">4.3 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:56.3%"></span></span><span class="val">4.0 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">7.1 s</span></div></div>
-            <div class="bench-card"><h3>Full agent session</h3><p class="ctx">Opus 5.6 creates a Spring Boot app, then evolves it, in 8 steps. Median of 5 sessions, whose ranges overlap; JeKa used the most tokens. <a href="https://jeka-dev.github.io/benchmark-agent-dev-loop/">Agent benchmark</a></p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">803 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:79.6%"></span></span><span class="val">639 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:89.0%"></span></span><span class="val">715 s</span></div></div>
         </div>
         <div class="bench-note">
             <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads.</p>
             <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/">Read the full report &rarr;</a>
+        </div>
+
+        <div class="case" id="agents">
+            <i class="bi bi-robot case-icon violet"></i>
+            <div>
+                <h3>In the hands of an AI agent.</h3>
+                <p class="sec-sub">Another <a href="https://jeka-dev.github.io/benchmark-agent-dev-loop/">open benchmark</a> gives the same work to a coding agent with each tool: create a Spring Boot app, then make it evolve, in 8 steps, starting with empty caches. Medians of 5 sessions with Opus 5.6.</p>
+            </div>
+        </div>
+        <div class="bench three">
+            <div class="bench-card"><h3>Time in builds</h3><p class="ctx">All the build commands run by the agent</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:98.3%"></span></span><span class="val">287 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:74.0%"></span></span><span class="val">216 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">292 s</span></div></div>
+            <div class="bench-card"><h3>Whole session</h3><p class="ctx">From the first prompt to the last</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">803 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:79.6%"></span></span><span class="val">639 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:89.0%"></span></span><span class="val">715 s</span></div></div>
+            <div class="bench-card"><h3>Tokens</h3><p class="ctx">Whole session, cache reads included</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:78.2%"></span></span><span class="val">1.76M</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">2.25M</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:71.6%"></span></span><span class="val">1.61M</span></div></div>
+        </div>
+        <div class="bench-note">
+            <p><b>Less time, more tokens.</b> Sonnet 5.6 gives the same picture: 244&nbsp;s in builds with JeKa, 398&nbsp;s with Maven, 369&nbsp;s with Gradle, for 2.66M tokens against 2.49M and 2.20M. The models know Maven and Gradle far better than JeKa, whose guide they read along the way. Times vary from one session to another, and their ranges overlap.</p>
+            <a href="https://jeka-dev.github.io/benchmark-agent-dev-loop/">Read the agent report &rarr;</a>
         </div>
 
         <div class="case">
