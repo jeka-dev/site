@@ -32,6 +32,13 @@ To preview locally, serve the repo root with any static server, for example `pyt
   The page is standalone: it uses `css/icon.min.css` for icons and files from `img/` and `assets/`, but none of the template CSS or JS. Under 520px wide, the nav collapses behind a menu button and the demo tabs form a 2 × 2 grid.
 - `README.md` lists background-image generators used for the SVG backgrounds in `img/` (bgjar.com, svgbackgrounds.com).
 
+## Indexing
+
+- `robots.txt` lets every crawler in, AI ones included, except in `old-site/`. `sitemap.xml` lists the canonical pages of this domain only. `llms.txt` sends AI agents to the documentation: keep it short, its details live in the `llms.txt` of `jeka-dev/jeka`.
+- `landing-bold.html` declares `https://jeka.dev/` as its canonical URL, as `index.html` does: the two present the same product, and search engines should keep one. Nothing to change when it replaces `index.html`.
+- The schema.org block (`application/ld+json`) is written in `index.html`; `gen_landing.py` copies it. Run it again after a change.
+- `img/social-card.png` (1200 × 630) is the preview shown when a page is shared: a screenshot of the hero of `landing-bold.html`, without its menu and buttons.
+
 ## Landing page messaging
 
 - Core positioning: "The build tool that speaks Java", "Drop XML and DSLs", "Configure with properties. Customize with Java."

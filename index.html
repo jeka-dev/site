@@ -2,15 +2,69 @@
 <html class="no-js" lang="en">
 
 <head>
-    <title>JeKa : Modern Build Tool for Java & Co.</title>
+    <title>JeKa: Modern Java Build Tool, without XML or DSL</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <meta name="author" content="JeKa Team">
     <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-    <meta name="description" content="modern build tool for Java & Co.">
-    <meta name="keywords"
-          content="build,pipelines,CICD,java,devOps,IaC,infrastructure as code,helm,kotlin,tool,automation,maven,ant,gradle,buildr,sbt,make,compiler,tester,jacoco,pure java build tool,java build tool,build tool,100% java build tool">
-    <meta property="og:image" content="https://jeka.dev/img/site-screenshot.png" name="image">
+    <meta name="description" content="JeKa is a Java build tool configured with properties or plain Java, with no XML and no DSL. It builds, tests, packages and runs Java projects, as Maven or Gradle do.">
+    <link rel="canonical" href="https://jeka.dev/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="JeKa">
+    <meta property="og:url" content="https://jeka.dev/">
+    <meta property="og:title" content="JeKa: Modern Java Build Tool, without XML or DSL">
+    <meta property="og:description" content="JeKa is a Java build tool configured with properties or plain Java, with no XML and no DSL. It builds, tests, packages and runs Java projects, as Maven or Gradle do.">
+    <meta property="og:image" content="https://jeka.dev/img/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@JekaBuildTool">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://jeka.dev/#website",
+      "url": "https://jeka.dev/",
+      "name": "JeKa",
+      "alternateName": "JeKa Build Tool"
+    },
+    {
+      "@type": [
+        "SoftwareApplication",
+        "SoftwareSourceCode"
+      ],
+      "@id": "https://jeka.dev/#jeka",
+      "name": "JeKa",
+      "description": "JeKa is a Java build tool configured with properties or plain Java, with no XML and no DSL. It builds, tests, packages and runs Java projects, as Maven or Gradle do.",
+      "url": "https://jeka.dev/",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Build tool",
+      "operatingSystem": "Linux, macOS, Windows",
+      "programmingLanguage": "Java",
+      "codeRepository": "https://github.com/jeka-dev/jeka",
+      "downloadUrl": "https://github.com/jeka-dev/jeka/releases",
+      "softwareHelp": "https://jeka-dev.github.io/jeka/",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "sameAs": [
+        "https://github.com/jeka-dev/jeka",
+        "https://projects.ow2.org/view/jeka",
+        "https://sdkman.io/sdks/jeka",
+        "https://hub.docker.com/r/jekadev/jeka",
+        "https://www.youtube.com/@JeKaBuildTool",
+        "https://twitter.com/JekaBuildTool"
+      ]
+    }
+  ]
+}
+    </script>
     <link rel="shortcut icon" href="img/plain-logo.svg">
     <link rel="apple-touch-icon" href="img/plain-logo.svg">
     <link rel="apple-touch-icon" sizes="72x72" href="img/plain-logo.svg">
@@ -409,9 +463,7 @@ org.junit.jupiter:junit-jupiter</code></code></pre>
                     </div>
                 </div>
 
-                <div class="fs-45 xl-fs-40 lh-30 mb-3 text-dark-gray ls-minus-2px mt-3">
-                    <span class="fw-500">Modern Build Tool for Java & Co.</span>
-                </div>
+                <h1 class="fs-45 xl-fs-40 lh-30 mb-3 text-dark-gray ls-minus-2px mt-3 fw-500">Modern Build Tool for Java &amp; Co.</h1>
                 <span class="fs-20 xl-fs-16">Build and run Java with effortless simplicity.</span>
 
                 <div class="col-md-8 offset-md-2 mt-4">
@@ -906,7 +958,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://maven.apache.org/" target="_blank"><img src="img/3rdParty/maven.png"
-                                                                                         class="h-70px md-h-40px" alt=""
+                                                                                         class="h-70px md-h-40px" alt="Maven"
                                                                                          data-no-retina=""></a>
                             </div>
                         </div>
@@ -916,7 +968,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://git-scm.com/" target="_blank"><img src="img/3rdParty/git.png"
-                                                                                    class="h-70px md-h-40px" alt=""
+                                                                                    class="h-70px md-h-40px" alt="Git"
                                                                                     data-no-retina=""></a>
                             </div>
                         </div>
@@ -926,7 +978,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://www.sonatype.com/products/sonatype-nexus-repository"
-                                   target="_blank"><img src="img/3rdParty/nexus.png" class="h-70px md-h-40px" alt=""
+                                   target="_blank"><img src="img/3rdParty/nexus.png" class="h-70px md-h-40px" alt="Nexus"
                                                         data-no-retina=""></a>
                             </div>
                         </div>
@@ -936,7 +988,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://kotlinlang.org/" target="_blank"><img src="img/3rdParty/kotlin.png"
-                                                                                       class="h-70px md-h-40px" alt=""
+                                                                                       class="h-70px md-h-40px" alt="Kotlin"
                                                                                        data-no-retina=""></a>
                             </div>
                         </div>
@@ -946,7 +998,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://spring.io/projects/spring-boot#overview" target="_blank"><img
-                                        src="img/3rdParty/spring-boot-logo-300x158.png" class="h-70px md-h-40px" alt=""
+                                        src="img/3rdParty/spring-boot-logo-300x158.png" class="h-70px md-h-40px" alt="Spring Boot"
                                         data-no-retina=""></a>
                             </div>
                         </div>
@@ -957,7 +1009,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://www.docker.com/" target="_blank"><img src="img/3rdParty/docker.png"
-                                                                                       class="h-70px md-h-40px" alt=""
+                                                                                       class="h-70px md-h-40px" alt="Docker"
                                                                                        data-no-retina=""></a>
                             </div>
                         </div>
@@ -967,7 +1019,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://www.graalvm.org/" target="_blank"><img src="img/3rdParty/graal.png"
-                                                                                        class="h-70px md-h-40px" alt=""
+                                                                                        class="h-70px md-h-40px" alt="GraalVM"
                                                                                         data-no-retina=""></a>
                             </div>
                         </div>
@@ -978,7 +1030,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://nodejs.org/en" target="_blank"><img src="img/3rdParty/node.png"
-                                                                                     class="h-70px md-h-40px" alt=""
+                                                                                     class="h-70px md-h-40px" alt="Node.js"
                                                                                      data-no-retina=""></a>
                             </div>
                         </div>
@@ -987,8 +1039,8 @@ org.projectlombok:lombok</code></pre>
                     <div class="swiper-slide p-1">
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
-                                <a href="https://openai.com/" target="_blank"><img src="img/3rdParty/open.png"
-                                                                                   class="h-70px md-h-40px" alt=""
+                                <a href="https://www.openapis.org/" target="_blank"><img src="img/3rdParty/open.png"
+                                                                                   class="h-70px md-h-40px" alt="OpenAPI"
                                                                                    data-no-retina=""></a>
                             </div>
                         </div>
@@ -998,7 +1050,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://www.sonarsource.com/products/sonarqube/" target="_blank"><img
-                                        src="img/3rdParty/sonar.png" class="h-70px md-h-40px" alt="" data-no-retina=""></a>
+                                        src="img/3rdParty/sonar.png" class="h-70px md-h-40px" alt="SonarQube" data-no-retina=""></a>
                             </div>
                         </div>
                     </div>
@@ -1007,7 +1059,7 @@ org.projectlombok:lombok</code></pre>
                         <div class="bg-white h-100 border-radius-6px text-center box-shadow-quadruple-large box-shadow-quadruple-large-hover">
                             <div class="py-4">
                                 <a href="https://protobuf.dev/" target="_blank"><img src="img/3rdParty/protobuf.png"
-                                                                                     class="h-70px md-h-40px" alt=""
+                                                                                     class="h-70px md-h-40px" alt="Protocol Buffers"
                                                                                      data-no-retina=""></a>
                             </div>
                         </div>
@@ -1046,7 +1098,7 @@ org.projectlombok:lombok</code></pre>
                         <li><a class="dribbble" href="https://www.youtube.com/channel/UCatTnHVkq0UVGdbvDVtsm1w"
                                target="_blank"><i class="bi bi-youtube"></i></a></li>
                         <li><a class="instagram" href="https://projects.ow2.org/view/jeka" target="_blank"><img
-                                src="img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg" style="width:63px;"></a></li>
+                                src="img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg" alt="OW2" style="width:63px;"></a></li>
                     </ul>
                 </div>
             </div>

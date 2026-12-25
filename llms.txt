@@ -1,0 +1,25 @@
+# JeKa
+
+> JeKa is a Java build tool configured with properties or plain Java, with no XML and no DSL. It builds projects
+> (as Maven or Gradle do), runs Java code as scripts, and runs or installs applications directly from their Git
+> repository. It is a single zero-dependency jar under 2 MB, and downloads the JDK each project needs.
+
+With JeKa 0.12.1 or later installed, `jeka --llms` prints the guide for AI agents of this version, offline.
+
+## Documentation
+
+- [Guide for AI agents](https://raw.githubusercontent.com/jeka-dev/jeka/master/llms.txt): how to create, build and customize a project, with the index of the documentation in Markdown.
+- [Whole documentation in one file](https://jeka-dev.github.io/jeka/llms-full.txt): every page, for the last release.
+- [Documentation site](https://jeka-dev.github.io/jeka/): the same pages, for people.
+- [Coming from Maven or Gradle](https://raw.githubusercontent.com/jeka-dev/jeka/master/docs/comparison.md): concepts, files and commands, and their JeKa equivalents.
+
+## Project
+
+- [Source code](https://github.com/jeka-dev/jeka): Apache 2.0 license.
+- [Release notes](https://raw.githubusercontent.com/jeka-dev/jeka/master/release-notes.md): changes and upgrade notes of each release.
+- [Examples](https://raw.githubusercontent.com/jeka-dev/jeka/master/docs/examples.md): repositories built with JeKa.
+
+## Benchmarks
+
+- [Build benchmark](https://jeka-dev.github.io/benchmark-jeka-maven-gradle/): JeKa, Maven and Gradle on the same applications.
+- [Agent development loop](https://jeka-dev.github.io/benchmark-agent-dev-loop/): time and tokens an AI agent needs to create and evolve an application with each tool.
