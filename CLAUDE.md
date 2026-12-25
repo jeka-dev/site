@@ -36,6 +36,7 @@ To preview locally, serve the repo root with any static server, for example `pyt
 ## Indexing
 
 - `robots.txt` lets every crawler in, AI ones included, except in `old-site/`. `sitemap.xml` lists the canonical pages of this domain only. `llms.txt` sends AI agents to the documentation: keep it short, its details live in the `llms.txt` of `jeka-dev/jeka`.
+- `google*.html` proves to Google Search Console that the maintainer owns the site: never delete it.
 - `landing-bold.html` declares `https://jeka.dev/` as its canonical URL, as `index.html` does: the two present the same product, and search engines should keep one. Nothing to change when it replaces `index.html`.
 - The schema.org block (`application/ld+json`) is written in `index.html`; `gen_landing.py` copies it. Run it again after a change.
 - `img/social-card.png` (1200 × 630) is the preview shown when a page is shared: a screenshot of the hero of `landing-bold.html`, without its menu and buttons.
