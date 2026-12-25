@@ -7,7 +7,7 @@ https://www.svgbackgrounds.com/set/free-svg-backgrounds-and-patterns/
 
 ## Reading the traffic
 
-**From Google searches: Google Search Console**, with the maintainer's Google account.
+**From Google searches: Google Search Console**, with the Google account of the JeKa project ("jeka dev"), an owner of both sites.
 
 | Site | Clicks, impressions, searches typed, position | Indexed pages | Sitemap |
 |---|---|---|---|
