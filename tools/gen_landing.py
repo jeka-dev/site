@@ -310,6 +310,7 @@ SUBTITLE = "Configure with properties. Customize with Java."
 QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
 DOCS_URL = "https://jeka-dev.github.io/jeka"
 BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
+AGENT_BENCH_URL = "https://jeka-dev.github.io/benchmark-agent-dev-loop/"
 
 NAV = [("GitHub", "https://github.com/jeka-dev/jeka", True),
        ("Demo", "#demo", False),
@@ -325,10 +326,10 @@ PILLARS = [
          tags=["Zero-config", "Properties", "Pure Java"]),
     dict(icon="bi-robot", title="Made for CI runners and AI agents",
          text="JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds "
-              "with nothing preinstalled. The help is navigable, from <code>jeka --help</code> to "
-              "<code>jeka --doc</code> and each KBean's <code>--doc</code>, and documents the installed version: agents "
-              "read the real API instead of recalling it. And they read little: about 2.3k tokens of output per test loop, against 4.2k for "
-              f'Gradle and 253k for Maven (<a href="{BENCH_URL}#agent">benchmark</a>).',
+              "with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they "
+              "read the real API instead of recalling it. In full coding sessions, they finished sooner with JeKa: a median of 11% less "
+              "time than with Gradle on Opus 5.6, 19% less than with Maven on Sonnet 5.6. They also used more tokens "
+              f'(<a href="{AGENT_BENCH_URL}">benchmark</a>).',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
          text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
@@ -336,7 +337,7 @@ PILLARS = [
               "JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.",
          tags=["Native", "Docker", "Apache 2.0"]),
     dict(icon="bi-terminal", title="Your CI logic, as a tested Java project",
-         text="Move the bash out of your pipeline: each CI step calls a KBean, written in plain Java with any library "
+         text="Move the bash out of your pipeline: each CI step calls a method, written in plain Java with any library "
               "from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; "
               "switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, "
               'or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.',
@@ -360,8 +361,11 @@ BENCH = [
          rows=[("Maven", 53, "53 s"), ("JeKa", 15, "15 s"), ("Gradle", 60, "60 s"), ("Mill", 33, "33 s")]),
     dict(title="JAR build, warm", ctx="Workstation, caches and daemons warm",
          rows=[("Maven", 5.4, "5.4 s"), ("JeKa", 4.3, "4.3 s"), ("Gradle", 4.0, "4.0 s"), ("Mill", 7.1, "7.1 s")]),
-    dict(title="Output read by an agent", ctx="Tokens over a typical test loop: first run, 10 edit-and-test cycles, 5 single-class runs. Maven's <code>-q</code> only brings it to 219k",
-         rows=[("Maven", 253000, "≈ 253k"), ("JeKa", 2300, "≈ 2.3k"), ("Gradle", 4200, "≈ 4.2k"), ("Mill", 601000, "≈ 601k")]),
+    # From the agent benchmark (campaign of 25 December 2026, JeKa 0.12.4), not from the build benchmark. No figure on
+    # the tokens of a build's output: in these sessions, agents filter it, and read more of it with JeKa.
+    dict(title="Full agent session", ctx="Opus 5.6 creates a Spring Boot app, then evolves it, in 8 steps. Median of 5 sessions, whose ranges "
+             f'overlap; JeKa used the most tokens. <a href="{AGENT_BENCH_URL}">Agent benchmark</a>',
+         rows=[("Maven", 803, "803 s"), ("JeKa", 639, "639 s"), ("Gradle", 715, "715 s")]),
 ]
 
 # Each card links to the README of the JeKa plugin, extension or example when there is one, else to the
@@ -999,7 +1003,7 @@ def bold():
 
 <section id="benchmark">
     <div class="wrap">
-        <h2 class="sec-title">Fast from the first command.</h2>
+        <h2 class="sec-title">Fast from a cold start.</h2>
         <p class="sec-sub"><b>No daemon to start, nothing to warm up: JeKa is light by design.</b> An open benchmark builds the same Spring Boot 4.2 microservice with Maven, JeKa, Gradle and Mill, each with its defaults. Cold runs start on a fresh machine with no daemon running: Gradle and Mill start theirs within the measured time. Warm runs keep their daemons alive. Shorter bars are better.</p>
         <div class="bench">
             {bench}
