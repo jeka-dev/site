@@ -88,11 +88,11 @@ def _java(src):
 
 
 # The code cards of "Show me the code". Keys and APIs are checked against the JeKa docs and sources (~/IdeaProjects/jeka):
-# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkInject (in 0.11.82), KBean.init, JkDep, JkPropValue, JkGit.getCurrentCommit,
+# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkInject (in 0.12.4), KBean.init, JkDep, JkPropValue, JkGit.getCurrentCommit,
 # JkPathFile.write, JkProjectFlatFacade.getClassDir, JkRunnables.append(Runnable...) (core/src/main/java). Library versions are
 # the latest on Maven Central when written (Gson 2.15.0, Flyway 13.15.0, PostgreSQL driver 42.7.15).
 PROPS_EXAMPLE = """# JeKa and the JDK are downloaded on the fly if missing
-jeka.version=0.11.82
+jeka.version=0.12.4
 jeka.java.version=25
 
 # plugins, by their Maven coordinates
@@ -283,9 +283,9 @@ CODE_CARDS = [
 
 # The complete build files of the benchmark's Spring Boot app (jeka-dev/benchmark-jeka-maven-gradle, measured
 # commit c95ef7e). jeka.project.deps is verbatim but writes the BOM with the @pom syntax. jeka.properties drops the lines the build does not need
-# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.11.82), where the native dependency
+# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.12.4), where the native dependency
 # engine is the default. Non-blank lines: JeKa 4 + 8 = 12; pom.xml 51 and build.gradle 35 at that commit.
-BENCH_PROPS = """jeka.version=0.11.82
+BENCH_PROPS = """jeka.version=0.12.4
 jeka.java.version=25
 
 jeka.classpath=dev.jeka:springboot-plugin
