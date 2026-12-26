@@ -307,7 +307,7 @@ MINIMAL_BUILDS_URL = "https://github.com/jeka-dev/benchmark-jeka-maven-gradle/tr
 
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
-# Leads to the figures: from cold JeKa is first, warm it is close to Gradle and its daemon (4.3 s against 4.0 s for the JAR)
+# Heads the yellow band, above FACTS, and leads to the figures: from cold JeKa is first, warm it is close to Gradle and its daemon (4.3 s against 4.0 s for the JAR)
 SPEED = "Fast from the first command, no&nbsp;daemon&nbsp;needed."
 # "Get started" opens the installation page, which ends with a link to the Quick Start: that page needs the jeka command
 GET_STARTED = "https://jeka-dev.github.io/jeka/installation/"
@@ -348,7 +348,7 @@ PILLARS = [
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
 # They must not repeat the pillars, and benchmark figures must match BENCH below.
-FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR, no daemon", None),
+FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR", None),
          ("bi-stopwatch", "11.0 s", "first test run in a fresh sandbox (Maven 14.9 s, Mill 19.7 s, Gradle 27.7 s)", "#agent"),
          ("bi-box-seam", "16 s", "JVM Docker image with Jib on a fresh CI runner (Maven 21 s, Mill 33 s, Gradle 34 s)", "#ci")]
 
@@ -666,13 +666,13 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 nav{display:flex;gap:26px}
 nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
 nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
-.hero{background:linear-gradient(125deg,#4b2bd6 0%,var(--violet) 35%,#c044d6 70%,var(--coral) 100%);color:#fff;padding:170px 0 120px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(125deg,#4b2bd6 0%,var(--violet) 35%,#c044d6 70%,var(--coral) 100%);color:#fff;padding:150px 0 64px;position:relative;overflow:hidden}
 .hero::after{content:'';position:absolute;right:-180px;top:-120px;width:620px;height:620px;border-radius:50%;background:rgba(255,255,255,.08)}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center}
 h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margin:26px 0 24px;font-weight:700}
 .lead{font-size:clamp(19px,2.2vw,24px);margin:0;opacity:.95;font-weight:500}
-.speed{margin:14px 0 0;font-size:clamp(17px,1.8vw,20px);font-weight:700}
-.speed a{color:var(--yellow);text-decoration:none}.speed a:hover{text-decoration:underline;text-underline-offset:4px}
+.speed{grid-column:1/-1;margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-weight:700}
+.speed i{color:var(--violet)}.speed a{color:inherit;text-decoration:none}.speed a:hover{text-decoration:underline;text-underline-offset:4px}
 .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:17px 30px;border-radius:999px;font:700 16px 'Inter',sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
@@ -690,7 +690,7 @@ h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margi
 .hero-note a{color:#fff;text-underline-offset:3px}
 .hero-note b{font-weight:700}
 .stats{background:var(--yellow);color:var(--ink)}
-.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:44px;padding-bottom:44px}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:32px;padding-bottom:36px}
 a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .stat{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
 .stat i{grid-row:span 2;font-size:38px;color:var(--violet)}
@@ -867,7 +867,6 @@ def bold():
         <div>
             <h1>{TITLE}</h1>
             <p class="lead">{SUBTITLE}</p>
-            <p class="speed"><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> {SPEED}</a></p>
             <div class="ctas">
                 {cta_buttons("btn btn-primary", "btn btn-outline")}
             </div>
@@ -884,6 +883,7 @@ def bold():
 
 <div class="stats">
     <div class="wrap">
+        <p class="speed"><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> {SPEED}</a></p>
         {facts_bold}
     </div>
 </div>
