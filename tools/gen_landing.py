@@ -285,7 +285,8 @@ CODE_CARDS = [
 # commit c95ef7e). jeka.project.deps is verbatim but writes the BOM with the @pom syntax. jeka.properties drops the lines the build does not need
 # (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.12.4), where the native dependency
 # engine is the default. Non-blank lines: 4 + 8 = 12.
-# Don't compare with the pom.xml and build.gradle of the benchmark: they are not trimmed the same way.
+# Compared with the equivalent files of minimal-builds/ in the benchmark repo (same content, checked by its CI), not with the
+# benchmark's own pom.xml and build.gradle: these also make the native executable and the image with Jib.
 BENCH_PROPS = """jeka.version=0.12.4
 jeka.java.version=25
 
@@ -304,6 +305,9 @@ org.springframework.boot:spring-boot-starter-test"""
 HERO_PROPS = "\n".join(_tok(l) for l in BENCH_PROPS.split("\n"))
 HERO_DEPS = "\n".join(_tok(l) for l in BENCH_DEPS.split("\n"))
 BUILD_LINES = sum(1 for l in (BENCH_PROPS + "\n" + BENCH_DEPS).split("\n") if l.strip())
+MINIMAL_BUILDS = dict(jeka=12, gradle=22, maven=45)
+assert BUILD_LINES == MINIMAL_BUILDS["jeka"], BUILD_LINES
+MINIMAL_BUILDS_URL = "https://github.com/jeka-dev/benchmark-jeka-maven-gradle/tree/master/minimal-builds"
 
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
@@ -906,7 +910,7 @@ def bold():
             <div class="card-code"><div class="fname">jeka.properties</div>{code(HERO_PROPS)}</div>
             <div class="card-code"><div class="fname">jeka.project.deps</div>{code(HERO_DEPS)}</div>
             <p class="hero-note">The complete build of a <a href="{BENCH_URL}#config">Spring Boot 4.2 microservice</a>:
-                <b>{BUILD_LINES} lines.</b></p>
+                <b>{BUILD_LINES} lines.</b> <a href="{MINIMAL_BUILDS_URL}" target="_blank" rel="noopener">Same build</a> with Gradle: {MINIMAL_BUILDS["gradle"]}, with Maven: {MINIMAL_BUILDS["maven"]}.</p>
         </div>
     </div>
 </section>
