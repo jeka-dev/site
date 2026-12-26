@@ -311,6 +311,8 @@ MINIMAL_BUILDS_URL = "https://github.com/jeka-dev/benchmark-jeka-maven-gradle/tr
 
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
+# Leads to the figures: from cold JeKa is first, warm it is close to Gradle and its daemon (4.3 s against 4.0 s for the JAR)
+SPEED = "Fast from the first command. No&nbsp;daemon."
 # "Get started" opens the installation page, which ends with a link to the Quick Start: that page needs the jeka command
 GET_STARTED = "https://jeka-dev.github.io/jeka/installation/"
 DOCS_URL = "https://jeka-dev.github.io/jeka"
@@ -707,6 +709,8 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center}
 h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margin:26px 0 24px;font-weight:700}
 .lead{font-size:clamp(19px,2.2vw,24px);margin:0;opacity:.95;font-weight:500}
+.speed{margin:14px 0 0;font-size:clamp(17px,1.8vw,20px);font-weight:700}
+.speed a{color:var(--yellow);text-decoration:none}.speed a:hover{text-decoration:underline;text-underline-offset:4px}
 .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:17px 30px;border-radius:999px;font:700 16px 'Inter',sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
@@ -901,6 +905,7 @@ def bold():
         <div>
             <h1>{TITLE}</h1>
             <p class="lead">{SUBTITLE}</p>
+            <p class="speed"><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> {SPEED}</a></p>
             <div class="ctas">
                 {cta_buttons("btn btn-primary", "btn btn-outline")}
             </div>
