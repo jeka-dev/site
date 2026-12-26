@@ -304,7 +304,7 @@ PILLARS = [
               "no separate project to publish."),
     dict(icon="bi-cloud-arrow-down", title="Ready on a blank machine",
          text="JeKa fetches the JDK, GraalVM and Node.js your build needs, even on a fresh CI runner. It also "
-              '<a href="#from-source">runs apps straight from their Git repo</a>, or installs them as commands on your '
+              '<a href="#demo" data-demo-tab="tab-git">runs apps straight from their Git repo</a>, or installs them as commands on your '
               "PATH, on the JVM or as native executables."),
     dict(icon="bi-robot", title="Made for AI agents",
          text="<code>jeka --llms</code> gives them the guide of the installed version, offline. Online, "
@@ -731,18 +731,10 @@ section{padding:120px 0}
 .case{display:flex;gap:28px;align-items:center;margin-top:96px}
 .case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
 .case-icon.violet{color:var(--violet)}
-.bonus .case{margin-top:0}
-.bonus{background:var(--ink);color:#fff}
-.bonus .case .sec-sub{color:#c9c5e4}
-.bonus{padding:72px 0}.bonus .case>div{min-width:0;max-width:100%}
-.bonus pre.from-source-cmd{padding:14px 18px;margin:4px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;background:rgba(255,255,255,.08);color:var(--yellow)}
-.bonus .case .sec-sub a{color:var(--yellow)}
-.bonus .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
 .code-col{display:flex;flex-direction:column;gap:24px;min-width:0}.code-col .code-card{flex:1 0 auto}
 .case h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
 .case .sec-sub{font-size:17px;max-width:none}
 .case .sec-sub a{color:var(--violet);font-weight:600}
-.case-tag{display:inline-block;vertical-align:middle;margin:0 8px 6px 0;padding:4px 10px;border-radius:999px;background:var(--yellow);color:var(--ink);font:700 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .case + .bench{margin-top:36px}
 .tech{position:relative}
 .tech-badge{position:absolute;top:8px;right:8px;font:700 10px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--yellow);color:var(--ink)}
@@ -778,7 +770,7 @@ footer a:hover{color:#fff}
  nav{display:none;position:absolute;top:84px;left:16px;right:16px;flex-direction:column;gap:0;padding:8px;border-radius:16px;background:var(--ink);box-shadow:0 20px 50px rgba(13,11,31,.4)}
  header.open nav{display:flex}
  nav a{padding:14px 16px;font-size:16px;opacity:1}
- .demo .sec-sub code,.bonus .sec-sub code{white-space:normal}
+ .demo .sec-sub code{white-space:normal}
  pre.code{font-size:11.5px}.card-code pre.code{padding:14px 14px}.code-card pre.code{padding:16px 16px}
  .demo-tabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;border-radius:22px}.demo-tabs button{padding:9px 10px;font-size:14px}.tab-ico{display:none}}
 """
@@ -982,19 +974,6 @@ def bold():
                 {ci_yaml_cards}
             </div>
             {ci_java_card}
-        </div>
-    </div>
-</section>
-
-<section class="bonus" id="from-source">
-    <div class="wrap">
-        <div class="case">
-            <i class="bi bi-git case-icon"></i>
-            <div>
-                <h3><span class="case-tag">Bonus</span> Ship tools from source.</h3>
-                <pre class="code from-source-cmd"><code>jeka -r https://github.com/jeka-dev/demo-cowsay -p "Hello JeKa!"</code></pre>
-                <p class="sec-sub"><a href="#demo" data-demo-tab="tab-git">Watch it run &rarr;</a></p>
-            </div>
         </div>
     </div>
 </section>
