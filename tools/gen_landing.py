@@ -87,20 +87,16 @@ def _java(src):
 # jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkInject (in 0.12.4), KBean.init, JkDep, JkPropValue, JkGit.getCurrentCommit,
 # JkPathFile.write, JkProjectFlatFacade.getClassDir, JkRunnables.append(Runnable...) (core/src/main/java). Library versions are
 # the latest on Maven Central when written (Gson 2.15.0, Flyway 13.15.0, PostgreSQL driver 42.7.15).
-PROPS_EXAMPLE = """# JeKa and the JDK are downloaded on the fly if missing
-jeka.version=0.12.4
+PROPS_EXAMPLE = """jeka.version=0.12.4
 jeka.java.version=25
 
-# plugins, by their Maven coordinates
 jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
 
-# activate KBeans, then set their fields
 @springboot=on
 @jacoco=on
 @project.gitVersioning.enable=true
 @docker.jvmBaseImage=amazoncorretto:25
 
-# add the OpenTelemetry agent to the Docker image
 @docker.jvmAgents.otel.coordinate=\\
     io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0
 @docker.jvmAgents.otel.optionLine=\\
@@ -256,11 +252,10 @@ for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE, CI_YAML, CI_JAVA, CI
 _DEPS = next(s for s in SNIPPETS if s["title"] == "Dependencies Declaration")
 CODE_CARDS = [
     dict(file="jeka.properties", title="Build Configuration",
-         legend="Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.",
-         note="A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: a Java class whose "
-              "public fields are settings and whose public methods are commands. "
-              "<code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the "
-              "<code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.",
+         legend="Versions, plugins and their settings, down to the agents of the Docker image.",
+         note='Keys starting with <code>@</code> set the options of a plugin or a built-in component. '
+              '<a href="https://jeka-dev.github.io/jeka/reference/properties/#kbean-field-value-injection" target="_blank" '
+              'rel="noopener">How it works</a>',
          code=_props(PROPS_EXAMPLE)),
     dict(file="jeka.project.deps", title=_DEPS["title"], legend=re.sub(r"\s*<br\s*/?>\s*", " ", _DEPS["legend"]), note=_DEPS.get("note"),
          code=_DEPS["code"]),
@@ -730,6 +725,7 @@ section{padding:120px 0}
 .code-card h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
 .code-card header p{margin:0;color:#b9b4d9;font-size:15px}
 .code-card header p code{font:13px 'JetBrains Mono',monospace;color:var(--yellow)}
+.code-card header p.note a{color:var(--yellow);white-space:nowrap}
 .code-card header p.note{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(255,210,63,.08);border-left:3px solid var(--yellow);font-size:14px;color:#d8d4ee}
 .code-card .fname{font:600 11px 'JetBrains Mono',monospace;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:block}
 .code-card pre.code{padding:20px 26px;flex:1;color:#e9e6ff}

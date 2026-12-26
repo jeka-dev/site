@@ -174,6 +174,7 @@ section{padding:120px 0}
 .code-card h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
 .code-card header p{margin:0;color:#b9b4d9;font-size:15px}
 .code-card header p code{font:13px 'JetBrains Mono',monospace;color:var(--yellow)}
+.code-card header p.note a{color:var(--yellow);white-space:nowrap}
 .code-card header p.note{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(255,210,63,.08);border-left:3px solid var(--yellow);font-size:14px;color:#d8d4ee}
 .code-card .fname{font:600 11px 'JetBrains Mono',monospace;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:block}
 .code-card pre.code{padding:20px 26px;flex:1;color:#e9e6ff}
@@ -336,21 +337,17 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <p class="sec-sub">Properties for the usual, plain Java for the rest. That's the whole model.</p>
         <div class="code-grid">
             <article class="code-card">
-                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Pick the JeKa and Java versions, add plugins by their coordinates, and configure them, down to the agents of the Docker image.</p><p class="note">A key starting with <code>@</code> configures a KBean, JeKa's unit of build logic: a Java class whose public fields are settings and whose public methods are commands. <code>@project.gitVersioning.enable=true</code> sets the <code>gitVersioning.enable</code> field of the <code>project</code> KBean. <code>otel</code> is a name of your choice: add as many agents as you need.</p></header>
-                <pre class="code"><code><span class="snippet-token-comment"># JeKa and the JDK are downloaded on the fly if missing</span>
-<span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.12.4</span>
+                <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Versions, plugins and their settings, down to the agents of the Docker image.</p><p class="note">Keys starting with <code>@</code> set the options of a plugin or a built-in component. <a href="https://jeka-dev.github.io/jeka/reference/properties/#kbean-field-value-injection" target="_blank" rel="noopener">How it works</a></p></header>
+                <pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.12.4</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
 
-<span class="snippet-token-comment"># plugins, by their Maven coordinates</span>
 <span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin dev.jeka:jacoco-plugin</span>
 
-<span class="snippet-token-comment"># activate KBeans, then set their fields</span>
 <span class="snippet-token-key">@springboot</span>=<span class="snippet-token-value">on</span>
 <span class="snippet-token-key">@jacoco</span>=<span class="snippet-token-value">on</span>
 <span class="snippet-token-key">@project.gitVersioning.enable</span>=<span class="snippet-token-value">true</span>
 <span class="snippet-token-key">@docker.jvmBaseImage</span>=<span class="snippet-token-value">amazoncorretto:25</span>
 
-<span class="snippet-token-comment"># add the OpenTelemetry agent to the Docker image</span>
 <span class="snippet-token-key">@docker.jvmAgents.otel.coordinate</span>=<span class="snippet-token-value">\</span>
 <span class="snippet-token-value">    io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0</span>
 <span class="snippet-token-key">@docker.jvmAgents.otel.optionLine</span>=<span class="snippet-token-value">\</span>
