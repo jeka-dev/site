@@ -307,7 +307,8 @@ PILLARS = [
 # They must not repeat the pillars, and benchmark figures must match BENCH below.
 FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR", None),
          ("bi-stopwatch", "11.0 s", "first test run in a fresh sandbox (Maven 14.9 s, Mill 19.7 s, Gradle 27.7 s)", "#agent"),
-         ("bi-box-seam", "16 s", "JVM Docker image with Jib on a fresh CI runner (Maven 21 s, Mill 33 s, Gradle 34 s)", "#ci")]
+         ("bi-arrow-repeat", "4.3 s", "warm JAR build with its tests, no daemon (Gradle 4.0 s with its daemon, 11.2 s without; "
+                                      "Maven 5.4 s, Mill 7.1 s)", "#local")]
 
 # Figures from the published benchmark (campaign of 14 December 2026, JeKa 0.11.81). Only quote its own numbers,
 # and keep the "no tool wins everywhere" caveat next to them. Gradle and Mill run with their daemon, as in the
