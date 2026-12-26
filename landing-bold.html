@@ -507,7 +507,7 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
   - <span class="snippet-token-key">uses</span>:<span class="snippet-token-value"> actions/checkout@v4</span>
   - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> &gt;</span>
 <span class="snippet-token-value">      ./jeka -cp=com.acme:ci:1.4</span>
-<span class="snippet-token-value">      project: test pack ci: checkRelease ci: deploy</span></code></pre>
+<span class="snippet-token-value">      project: test pack ci: checkRelease deploy</span></code></pre>
             </article>
                 <article class="code-card">
                 <header><span class="fname">.github/workflows/ci.yml</span><h3>Or one step per stage</h3><p>The CI shows each stage and its time, and where it breaks. Same Java either way.</p></header>
@@ -525,9 +525,6 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
     <span class="snippet-token-annotation">@JkInject</span>
     <span class="snippet-token-type">private</span> ProjectKBean projectKBean;
 
-    <span class="snippet-token-annotation">@JkPropValue</span>(<span class="snippet-token-string">"DEPLOY_TOKEN"</span>)
-    <span class="snippet-token-type">public</span> String token;
-
     <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Fails if the changelog misses this version"</span>)
     <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">checkRelease</span>() <span class="snippet-token-type">throws</span> IOException {
         String log = Files.<span class="snippet-token-method">readString</span>(Path.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"CHANGELOG.md"</span>));
@@ -536,17 +533,10 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
         }
     }
 
-    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Deploys this version to staging"</span>)
-    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">deploy</span>() <span class="snippet-token-type">throws</span> Exception {
-        String body = <span class="snippet-token-type">new</span> ObjectMapper().<span class="snippet-token-method">writeValueAsString</span>(
-                Map.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"app"</span>, <span class="snippet-token-string">"shop"</span>, <span class="snippet-token-string">"version"</span>, <span class="snippet-token-method">version</span>()));
-        HttpRequest request = HttpRequest.<span class="snippet-token-method">newBuilder</span>()
-                .<span class="snippet-token-method">uri</span>(URI.<span class="snippet-token-method">create</span>(<span class="snippet-token-string">"https://deploy.acme.com/api"</span>))
-                .<span class="snippet-token-method">header</span>(<span class="snippet-token-string">"Authorization"</span>, <span class="snippet-token-string">"Bearer "</span> + token)
-                .POST(BodyPublishers.<span class="snippet-token-method">ofString</span>(body))
-                .<span class="snippet-token-method">build</span>();
-        HttpClient.<span class="snippet-token-method">newHttpClient</span>()
-                .<span class="snippet-token-method">send</span>(request, BodyHandlers.<span class="snippet-token-method">discarding</span>());
+    <span class="snippet-token-annotation">@JkDoc</span>(<span class="snippet-token-string">"Deploys the image of this version"</span>)
+    <span class="snippet-token-type">public</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">deploy</span>() {
+        JkProcess.<span class="snippet-token-method">of</span>(<span class="snippet-token-string">"kubectl"</span>, <span class="snippet-token-string">"set"</span>, <span class="snippet-token-string">"image"</span>, <span class="snippet-token-string">"deploy/shop"</span>,
+                <span class="snippet-token-string">"shop=acme/shop:"</span> + <span class="snippet-token-method">version</span>()).<span class="snippet-token-method">exec</span>();
     }
 
     <span class="snippet-token-type">private</span> String <span class="snippet-token-method">version</span>() {

@@ -135,17 +135,14 @@ class Db extends KBean {
 
 # The "Your CI, in Java." section: the workflow only calls JeKa, in one step or several, and the logic is a KBean
 # published as an artifact (com.acme:ci, made up), which each step puts on the classpath with -cp=<coordinate>
-# (docs/reference/command-line.md); the artifact brings its own dependencies (Jackson for ObjectMapper). Checked against
+# (docs/reference/command-line.md). Run with JeKa 0.12.4, the class in jeka-src and a fake kubectl. Checked against
 # the JeKa docs: './jeka' in GitHub Actions and no setup-java step (docs/how-to/network-ci.md), a KBean named after its
 # class ('Ci' is 'ci'), public void methods as commands, possibly throwing checked exceptions (docs/tutorials/basics.md),
-# @JkInject, @JkPropValue, @JkDoc, JkProject.getVersion (core/src/main/java).
+# @JkInject, @JkDoc, JkProcess, which fails on a non-zero exit code, JkProject.getVersion (core/src/main/java).
 CI_JAVA = """public class Ci extends KBean {
 
     @JkInject
     private ProjectKBean projectKBean;
-
-    @JkPropValue("DEPLOY_TOKEN")
-    public String token;
 
     @JkDoc("Fails if the changelog misses this version")
     public void checkRelease() throws IOException {
@@ -155,17 +152,10 @@ CI_JAVA = """public class Ci extends KBean {
         }
     }
 
-    @JkDoc("Deploys this version to staging")
-    public void deploy() throws Exception {
-        String body = new ObjectMapper().writeValueAsString(
-                Map.of("app", "shop", "version", version()));
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("https://deploy.acme.com/api"))
-                .header("Authorization", "Bearer " + token)
-                .POST(BodyPublishers.ofString(body))
-                .build();
-        HttpClient.newHttpClient()
-                .send(request, BodyHandlers.discarding());
+    @JkDoc("Deploys the image of this version")
+    public void deploy() {
+        JkProcess.of("kubectl", "set", "image", "deploy/shop",
+                "shop=acme/shop:" + version()).exec();
     }
 
     private String version() {
@@ -177,7 +167,7 @@ CI_ONE_STEP = """steps:
   - uses: actions/checkout@v4
   - run: >
       ./jeka -cp=com.acme:ci:1.4
-      project: test pack ci: checkRelease ci: deploy"""
+      project: test pack ci: checkRelease deploy"""
 
 CI_STEPS = """steps:
   - uses: actions/checkout@v4
