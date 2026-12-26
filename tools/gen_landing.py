@@ -284,7 +284,8 @@ CODE_CARDS = [
 # The complete build files of the benchmark's Spring Boot app (jeka-dev/benchmark-jeka-maven-gradle, measured
 # commit c95ef7e). jeka.project.deps is verbatim but writes the BOM with the @pom syntax. jeka.properties drops the lines the build does not need
 # (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.12.4), where the native dependency
-# engine is the default. Non-blank lines: JeKa 4 + 8 = 12; pom.xml 51 and build.gradle 35 at that commit.
+# engine is the default. Non-blank lines: 4 + 8 = 12.
+# Don't compare with the pom.xml and build.gradle of the benchmark: they are not trimmed the same way.
 BENCH_PROPS = """jeka.version=0.12.4
 jeka.java.version=25
 
@@ -302,12 +303,13 @@ org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1
 org.springframework.boot:spring-boot-starter-test"""
 HERO_PROPS = "\n".join(_tok(l) for l in BENCH_PROPS.split("\n"))
 HERO_DEPS = "\n".join(_tok(l) for l in BENCH_DEPS.split("\n"))
-BUILD_LINES = dict(jeka=sum(1 for l in (BENCH_PROPS + "\n" + BENCH_DEPS).split("\n") if l.strip()), maven=51, gradle=35)
-assert BUILD_LINES["jeka"] == 12, BUILD_LINES
+BUILD_LINES = sum(1 for l in (BENCH_PROPS + "\n" + BENCH_DEPS).split("\n") if l.strip())
 
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
 QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
+# The command of the hero, as in docs/installation.md
+INSTALL = "curl -sL https://jeka.dev/install.sh | bash -s - install check"
 DOCS_URL = "https://jeka-dev.github.io/jeka"
 BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
 AGENT_BENCH_URL = "https://jeka-dev.github.io/benchmark-agent-dev-loop/"
@@ -327,9 +329,8 @@ PILLARS = [
     dict(icon="bi-robot", title="Made for CI runners and AI agents",
          text="JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds "
               "with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they "
-              "read the real API instead of recalling it. In full coding sessions, they finished sooner with JeKa: a median of 11% less "
-              "time than with Gradle on Opus 5.6, 19% less than with Maven on Sonnet 5.6. They also used more tokens "
-              f'(<a href="#agents">see the figures</a>).',
+              "read the real API instead of recalling it. "
+              '<a href="#agents">See the agent benchmark&nbsp;&rarr;</a>',
          tags=["Zero install", "CI", "Agent-friendly"]),
     dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
          text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
@@ -348,17 +349,18 @@ PILLARS = [
 # They must not repeat the pillars, and benchmark figures must match BENCH below.
 FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR, no daemon", None),
          ("bi-stopwatch", "11.0 s", "first test run in a fresh sandbox (Maven 14.9 s, Mill 19.7 s, Gradle 27.7 s)", "#agent"),
-         ("bi-box-seam", "15 s", "JVM Docker image on a fresh CI runner (Mill 33 s, Maven 53 s, Gradle 60 s)", "#ci")]
+         ("bi-box-seam", "16 s", "JVM Docker image with Jib on a fresh CI runner (Maven 21 s, Mill 33 s, Gradle 34 s)", "#ci")]
 
 # Figures from the published benchmark (campaign of 14 December 2026, JeKa 0.11.81). Only quote its own numbers,
 # and keep the "no tool wins everywhere" caveat next to them. Gradle and Mill run with their daemon, as in the
 # report. Values are (tool, number used for the bar, label). The report no longer compares the size Docker reports
-# (its unpacked sizes give JeKa's JVM image 24 % smaller), so the page doesn't quote image sizes.
+# (its unpacked sizes give JeKa's JVM image 24 % smaller), so the page doesn't quote image sizes. The Docker figures are
+# those with Jib: the default image builds don't compare, as Maven and Gradle run buildpacks, JeKa and Mill a Dockerfile.
 BENCH = [
     dict(title="Cold start", ctx="First test run in a fresh sandbox, as an AI agent starts",
          rows=[("Maven", 14.9, "14.9 s"), ("JeKa", 11.0, "11.0 s"), ("Gradle", 27.7, "27.7 s"), ("Mill", 19.7, "19.7 s")]),
-    dict(title="JVM Docker image", ctx="GitHub Actions, no cache, median of 3 jobs",
-         rows=[("Maven", 53, "53 s"), ("JeKa", 15, "15 s"), ("Gradle", 60, "60 s"), ("Mill", 33, "33 s")]),
+    dict(title="JVM Docker image", ctx="With Jib for all, GitHub Actions, no cache, median of 3 jobs",
+         rows=[("Maven", 21, "21 s"), ("JeKa", 16, "16 s"), ("Gradle", 34, "34 s"), ("Mill", 33, "33 s")]),
     dict(title="JAR build, warm", ctx="Workstation, caches and daemons warm",
          rows=[("Maven", 5.4, "5.4 s"), ("JeKa", 4.3, "4.3 s"), ("Gradle", 4.0, "4.0 s"), ("Mill", 7.1, "7.1 s")]),
 ]
@@ -653,6 +655,26 @@ MENU_JS = """<script>
 })();
 </script>"""
 
+COPY_JS = """<script>
+(function () {
+    var btn = document.querySelector('.copy-btn'), cmd = document.getElementById('install-cmd');
+    var icon = btn.querySelector('i');
+    btn.addEventListener('click', function () {
+        function done() {
+            icon.className = 'bi bi-check-lg';
+            btn.setAttribute('aria-label', 'Copied');
+            setTimeout(function () {
+                icon.className = 'bi bi-clipboard';
+                btn.setAttribute('aria-label', 'Copy the install command');
+            }, 2000);
+        }
+        // Without clipboard access, select the command: the reader copies it with the keyboard.
+        function select() { window.getSelection().selectAllChildren(cmd); }
+        if (navigator.clipboard) navigator.clipboard.writeText(cmd.textContent).then(done, select); else select();
+    });
+})();
+</script>"""
+
 BASE_CSS = """
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -708,6 +730,12 @@ h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margi
 .btn-primary{background:#fff;color:var(--violet);box-shadow:0 12px 30px rgba(13,11,31,.25)}
 .btn-dark{background:var(--ink);color:#fff}
 .btn-outline{border:2px solid rgba(255,255,255,.7);color:#fff}
+.install{display:flex;align-items:center;gap:10px;max-width:570px;margin-top:28px;padding:6px 6px 6px 18px;border-radius:14px;background:rgba(13,11,31,.82)}
+.install code{flex:1;min-width:0;font:12.5px/1.6 'JetBrains Mono',ui-monospace,monospace;color:#e9e6ff;overflow-wrap:anywhere}
+.copy-btn{appearance:none;flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+.copy-btn:hover{background:rgba(255,255,255,.24)}
+.install-note{margin:10px 0 0;font-size:15px;opacity:.92}
+.install-note a{color:#fff;text-underline-offset:3px}
 .hero-cards{display:flex;flex-direction:column;gap:14px}
 .card-code{background:rgba(13,11,31,.82);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(13,11,31,.35)}
 .card-code .fname{padding:10px 18px;font:600 12px 'JetBrains Mono',monospace;color:#b9b4d9;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -784,6 +812,9 @@ section{padding:120px 0}
 .bench-note p{margin:0;max-width:70ch}
 .bench-note code{font:.9em 'JetBrains Mono',monospace}
 .bench-note a{font-weight:700;color:var(--violet);white-space:nowrap}
+.note-links{display:flex;flex-direction:column;gap:8px}
+.note-links a{white-space:normal}
+#migrating p{flex:1 1 280px}
 .bar span:first-child{white-space:nowrap}
 .case{display:flex;gap:28px;align-items:center;margin-top:96px}
 .case-icon{font-size:72px;line-height:1;color:var(--yellow);flex-shrink:0}
@@ -895,12 +926,17 @@ def bold():
             <div class="ctas">
                 {cta_buttons("btn btn-primary", "btn btn-outline")}
             </div>
+            <div class="install">
+                <code id="install-cmd">{INSTALL}</code>
+                <button type="button" class="copy-btn" aria-label="Copy the install command"><i class="bi bi-clipboard"></i></button>
+            </div>
+            <p class="install-note">Installs JeKa on macOS and Linux, no JDK needed. <a href="{DOCS_URL}/installation/" target="_blank" rel="noopener">Windows and other ways</a></p>
         </div>
         <div class="hero-cards">
             <div class="card-code"><div class="fname">jeka.properties</div>{code(HERO_PROPS)}</div>
             <div class="card-code"><div class="fname">jeka.project.deps</div>{code(HERO_DEPS)}</div>
             <p class="hero-note">The complete build of a <a href="{BENCH_URL}#config">Spring Boot 4.2 microservice</a>:
-                <b>{BUILD_LINES["jeka"]} lines.</b> Maven needs {BUILD_LINES["maven"]}, Gradle {BUILD_LINES["gradle"]}.</p>
+                <b>{BUILD_LINES} lines.</b></p>
         </div>
     </div>
 </section>
@@ -920,7 +956,10 @@ def bold():
         </div>
         <div class="bench-note" id="migrating">
             <p>{MIGRATING}</p>
-            <a href="{DOCS_URL}/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
+            <div class="note-links">
+                <a href="{DOCS_URL}/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
+                <a href="{DOCS_URL}/comparison/" target="_blank" rel="noopener">Gradle to JeKa: files and commands &rarr;</a>
+            </div>
         </div>
         <div class="lasting" id="built-to-last">
             <h3>Built to last.</h3>
@@ -1009,7 +1048,7 @@ def bold():
             {bench}
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads.</p>
+            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
         </div>
 
@@ -1084,6 +1123,7 @@ def bold():
 {footer("")}
 {SMOOTH}
 {MENU_JS}
+{COPY_JS}
 {DEMO_JS}
 {COUNTER}</body>
 </html>
