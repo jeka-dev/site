@@ -332,7 +332,9 @@ PILLARS = [
               '<a href="#from-source">runs apps straight from their Git repo</a>, or installs them as commands on your '
               "PATH, on the JVM or as native executables."),
     dict(icon="bi-robot", title="Made for AI agents",
-         text="<code>jeka --llms</code> gives them the guide of the installed version, offline. In our benchmark, they "
+         text="<code>jeka --llms</code> gives them the guide of the installed version, offline. Online, "
+              '<a href="https://jeka-dev.github.io/jeka/llms-full.txt" target="_blank" rel="noopener">one file</a> holds '
+              'the whole documentation. In our benchmark, they '
               'finish sooner with JeKa. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
 ]
 
