@@ -395,10 +395,9 @@ TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
          ("OpenAPI", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.openapi/README.md", "open.png"),  # open.png is the OpenAPI Initiative logo
          ("SonarQube", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.sonarqube/README.md", "sonar.png"),
          ("Protobuf", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.protobuf/README.md", "protobuf.png"),
-         # Plugins on master, not released yet (not on Maven Central in 0.12.0): drop the "Soon" badge once they are.
-         ("Spotless", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.spotless/README.md", "spotless.svg", "Soon"),
+         ("Spotless", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.spotless/README.md", "spotless.svg"),
          ("OWASP Dependency-Check", "https://github.com/jeka-dev/jeka/blob/master/plugins/plugins.owasp/README.md",
-          "dependency-check.svg", "Soon"),
+          "dependency-check.svg"),
          ("IntelliJ IDEA", README.format("intellij-jeka"), "intellij-idea.svg"),
          # The official VS Code icon, with its name. TODO: link to the JeKa extension on the VS Code Marketplace once
          # it is published.
@@ -410,8 +409,7 @@ TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
          ("PMD", README.format("pmd-plugin"), "pmd.png"),
          ("PIT", README.format("pitest-plugin"), "pitest.png")]
 # An entry can take an optional 4th field, a badge shown on the card (e.g. "Preview").
-# Only list technologies JeKa supports today, or about to with a "Soon" badge (Spotless, OWASP): Android stays out until
-# its plugin is released.
+# Only list technologies JeKa supports today: Android stays out until its plugin is released.
 # The cards wrap in centred rows (CSS .techs), so any count works: an incomplete last row is centred.
 
 
