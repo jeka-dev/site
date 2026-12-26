@@ -549,6 +549,7 @@ def footer(cls):
             <a href="https://www.youtube.com/@JeKaBuildTool">Videos</a>
             <a href="https://jeka-dev.github.io/jeka">Documentation</a>
             <a href="https://jeka-dev.github.io/jeka/examples/">Examples</a>
+            <a href="https://github.com/jeka-dev/jeka/releases">Release notes</a>
         </div>
         <div>
             <h4>Need help?</h4>
