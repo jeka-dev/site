@@ -328,8 +328,9 @@ PILLARS = [
               'complete plugin, even <a href="#ci">your whole CI logic</a>. Test and debug it like any other code, with '
               "no separate project to publish."),
     dict(icon="bi-cloud-arrow-down", title="Ready on a blank machine",
-         text="JeKa fetches the JDK, GraalVM and Node.js your build needs: a fresh CI runner or container builds with "
-              "nothing preinstalled."),
+         text="JeKa fetches the JDK, GraalVM and Node.js your build needs, even on a fresh CI runner. It also "
+              '<a href="#from-source">runs apps straight from their Git repo</a>, or installs them as commands on your '
+              "PATH, on the JVM or as native executables."),
     dict(icon="bi-robot", title="Made for AI agents",
          text="<code>jeka --llms</code> gives them the guide of the installed version, offline. In our benchmark, they "
               'finish sooner with JeKa. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
