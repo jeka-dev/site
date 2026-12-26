@@ -146,8 +146,8 @@ a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underli
 section{padding:120px 0}
 .sec-title{font-size:clamp(36px,5.2vw,64px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;font-weight:700}
 .sec-sub{font-size:20px;color:var(--muted);max-width:52ch;margin:0}
-.pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:60px}
-.pillar{border-radius:24px;padding:40px 38px;position:relative;overflow:hidden}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:60px}
+.pillar{border-radius:24px;padding:36px 32px;position:relative;overflow:hidden}
 .pillar .n{font:700 64px/1 'Space Grotesk',sans-serif;opacity:.22;position:absolute;right:28px;top:22px}
 .pillar i{font-size:34px}
 .pillar h3{font-size:28px;line-height:1.1;letter-spacing:-.025em;margin:18px 0 12px;max-width:16ch}
@@ -312,17 +312,9 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <h2 class="sec-title">Why JeKa</h2>
         <p class="sec-sub">Everything you need to build, run and ship Java, without the ceremony.</p>
         <div class="pillars">
-            <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Properties first, Java when you need it</h3><p>Start with zero configuration and tune standard needs in a properties file. When no plugin does what you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent write it: no plugin project to set up, nothing to publish.</p></div>
-            <div class="pillar p1"><span class="n">02</span><i class="bi bi-robot"></i><h3>Made for CI runners and AI agents</h3><p>JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they read the real API instead of recalling it. <a href="#agents">See the agent benchmark&nbsp;&rarr;</a></p></div>
-            <div class="pillar p2"><span class="n">03</span><i class="bi bi-cloud-arrow-up"></i><h3>Batteries included, open ecosystem</h3><p>Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.</p></div>
-            <div class="pillar p3"><span class="n">04</span><i class="bi bi-terminal"></i><h3>Your CI logic, as a tested Java project</h3><p>Move the bash out of your pipeline: each CI step calls a method, written in plain Java with any library from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.</p></div>
-        </div>
-        <div class="bench-note" id="migrating">
-            <p><b>Coming from Maven or Gradle?</b> Ask your coding agent to migrate the build: <code>jeka --help</code> gives it the documentation. Your current build files can stay in place while you compare.</p>
-            <div class="note-links">
-                <a href="https://jeka-dev.github.io/jeka/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
-                <a href="https://jeka-dev.github.io/jeka/comparison/" target="_blank" rel="noopener">Gradle to JeKa: files and commands &rarr;</a>
-            </div>
+            <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Java, not XML or a DSL</h3><p>Standard needs go in a properties file. The rest is plain Java, which you debug in your IDE like any other code.</p></div>
+            <div class="pillar p1"><span class="n">02</span><i class="bi bi-cloud-arrow-down"></i><h3>Ready on a blank machine</h3><p>JeKa fetches the JDK, GraalVM and Node.js your build needs: a fresh CI runner or container builds with nothing preinstalled.</p></div>
+            <div class="pillar p2"><span class="n">03</span><i class="bi bi-robot"></i><h3>Made for AI agents</h3><p><code>jeka --llms</code> gives them the guide of the installed version, offline. In our benchmark, they finish sooner with JeKa, for more tokens. <a href="#agents">See&nbsp;the&nbsp;figures</a>.</p></div>
         </div>
         <div class="lasting" id="built-to-last">
             <h3>Built to last.</h3>
@@ -506,7 +498,7 @@ org.projectlombok:lombok</code></pre>
             <div class="bench-card"><h3>JAR build, warm</h3><p class="ctx">Workstation, caches and daemons warm</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:76.1%"></span></span><span class="val">5.4 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:60.6%"></span></span><span class="val">4.3 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:56.3%"></span></span><span class="val">4.0 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">7.1 s</span></div></div>
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
+            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, <b>but JeKa stays within a second, with no daemon.</b> From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
             <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/">Read the full report &rarr;</a>
         </div>
 
@@ -642,6 +634,13 @@ org.projectlombok:lombok</code></pre>
             <a class="tech" href="https://github.com/jeka-dev/checkstyle-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="Checkstyle"><img src="img/3rdParty/checkstyle.png" alt="Checkstyle"></a>
             <a class="tech" href="https://github.com/jeka-dev/pmd-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="PMD"><img src="img/3rdParty/pmd.png" alt="PMD"></a>
             <a class="tech" href="https://github.com/jeka-dev/pitest-plugin/blob/HEAD/README.md" target="_blank" rel="noopener" title="PIT"><img src="img/3rdParty/pitest.png" alt="PIT"></a>
+        </div>
+        <div class="bench-note" id="migrating">
+            <p><b>Coming from Maven or Gradle?</b> Ask your coding agent to migrate the build: <code>jeka --help</code> gives it the documentation. Your current build files can stay in place while you compare.</p>
+            <div class="note-links">
+                <a href="https://jeka-dev.github.io/jeka/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
+                <a href="https://jeka-dev.github.io/jeka/comparison/" target="_blank" rel="noopener">Gradle to JeKa: files and commands &rarr;</a>
+            </div>
         </div>
     </div>
 </section>

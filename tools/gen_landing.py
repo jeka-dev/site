@@ -320,30 +320,18 @@ NAV = [("GitHub", "https://github.com/jeka-dev/jeka", True),
        ("Examples", "https://jeka-dev.github.io/jeka/examples/", True),
        ("Documentation", "https://jeka-dev.github.io/jeka", True)]
 
-# The original arguments, regrouped into 4 pillars.
+# Three reasons, one or two short sentences each. Speed has the yellow band, CI its own section (#ci), and what JeKa
+# integrates with, the demos and the tech grid. No claim on a sober build output: agents read more of it with JeKa.
 PILLARS = [
-    dict(icon="bi-braces", title="Properties first, Java when you need it",
-         text="Start with zero configuration and tune standard needs in a properties file. When no plugin does what "
-              "you need, write it in plain Java in your repo's <code>jeka-src</code> folder, or let your coding agent "
-              "write it: no plugin project to set up, nothing to publish.",
-         tags=["Zero-config", "Properties", "Pure Java"]),
-    dict(icon="bi-robot", title="Made for CI runners and AI agents",
-         text="JeKa fetches the JDK, GraalVM and Node.js a build needs: a fresh CI runner or agent sandbox builds "
-              "with nothing preinstalled. <code>jeka --llms</code> gives agents a guide of the installed version, offline: they "
-              "read the real API instead of recalling it. "
-              '<a href="#agents">See the agent benchmark&nbsp;&rarr;</a>',
-         tags=["Zero install", "CI", "Agent-friendly"]),
-    dict(icon="bi-cloud-arrow-up", title="Batteries included, open ecosystem",
-         text="Compilation, dependencies, tests, uber JARs, Git versioning, native executables and optimized Docker "
-              "images out of the box. A lean component model makes plugins easy: Spring Boot, Node.js, SonarQube, "
-              "JaCoCo, Nexus, Protobuf, OpenAPI. Open source under the Apache 2.0 license.",
-         tags=["Native", "Docker", "Apache 2.0"]),
-    dict(icon="bi-terminal", title="Your CI logic, as a tested Java project",
-         text="Move the bash out of your pipeline: each CI step calls a method, written in plain Java with any library "
-              "from Maven Central, unit-tested and run the same on your laptop and in CI. Your CI keeps its stages; "
-              "switching CI provider changes a few lines of YAML. One step or many: chain the commands in one call, "
-              'or give each its own CI step to see where it breaks. Same Java either way. <a href="#ci">See how</a>.',
-         tags=["CI", "Pure Java", "Tested"]),
+    dict(icon="bi-braces", title="Java, not XML or a DSL",
+         text="Standard needs go in a properties file. The rest is plain Java, which you debug in your IDE like any "
+              "other code."),
+    dict(icon="bi-cloud-arrow-down", title="Ready on a blank machine",
+         text="JeKa fetches the JDK, GraalVM and Node.js your build needs: a fresh CI runner or container builds with "
+              "nothing preinstalled."),
+    dict(icon="bi-robot", title="Made for AI agents",
+         text="<code>jeka --llms</code> gives them the guide of the installed version, offline. In our benchmark, they "
+              'finish sooner with JeKa, for more tokens. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
 ]
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
@@ -710,8 +698,8 @@ a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underli
 section{padding:120px 0}
 .sec-title{font-size:clamp(36px,5.2vw,64px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;font-weight:700}
 .sec-sub{font-size:20px;color:var(--muted);max-width:52ch;margin:0}
-.pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:60px}
-.pillar{border-radius:24px;padding:40px 38px;position:relative;overflow:hidden}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:60px}
+.pillar{border-radius:24px;padding:36px 32px;position:relative;overflow:hidden}
 .pillar .n{font:700 64px/1 'Space Grotesk',sans-serif;opacity:.22;position:absolute;right:28px;top:22px}
 .pillar i{font-size:34px}
 .pillar h3{font-size:28px;line-height:1.1;letter-spacing:-.025em;margin:18px 0 12px;max-width:16ch}
@@ -895,13 +883,6 @@ def bold():
         <div class="pillars">
             {pillars}
         </div>
-        <div class="bench-note" id="migrating">
-            <p>{MIGRATING}</p>
-            <div class="note-links">
-                <a href="{DOCS_URL}/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
-                <a href="{DOCS_URL}/comparison/" target="_blank" rel="noopener">Gradle to JeKa: files and commands &rarr;</a>
-            </div>
-        </div>
         <div class="lasting" id="built-to-last">
             <h3>Built to last.</h3>
             <div class="lasting-facts">
@@ -989,7 +970,7 @@ def bold():
             {bench}
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, but JeKa stays within a second, with no daemon. From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
+            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, <b>but JeKa stays within a second, with no daemon.</b> From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
         </div>
 
@@ -1047,6 +1028,13 @@ def bold():
         <h2 class="sec-title">Plays well with your stack</h2>
         <div class="techs">
             {techs()}
+        </div>
+        <div class="bench-note" id="migrating">
+            <p>{MIGRATING}</p>
+            <div class="note-links">
+                <a href="{DOCS_URL}/how-to/migrate-from-maven/" target="_blank" rel="noopener">Maven migration guide &rarr;</a>
+                <a href="{DOCS_URL}/comparison/" target="_blank" rel="noopener">Gradle to JeKa: files and commands &rarr;</a>
+            </div>
         </div>
     </div>
 </section>
