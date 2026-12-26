@@ -3,13 +3,9 @@
 The dependencies example is extracted verbatim from index.html; the other code examples (CODE_CARDS) are the
 page's own, taken from the JeKa docs (docs/how-to/customize-build.md).
 Usage (from the repo root): python3 tools/gen_landing.py .
-It asks GitHub for the release count and dates of JeKa; offline, it reuses those of tools/releases.json.
 """
-import json
 import re
 import sys
-import urllib.request
-from datetime import date
 from pathlib import Path
 
 root = Path(sys.argv[1])
@@ -424,40 +420,8 @@ TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
 # (jeka-dev/jeka#681): "no lock-in" (needs a tested migration back to Maven or Gradle).
 REPO_URL = "https://github.com/jeka-dev/jeka"
 
-
-def releases():
-    """Count, first and last dates of JeKa's GitHub releases, saved in tools/releases.json for offline runs."""
-    saved = root / "tools" / "releases.json"
-    api = "https://api.github.com/repos/jeka-dev/jeka/releases?per_page=100&page="
-    try:
-        dates, page = [], 1
-        while True:
-            with urllib.request.urlopen(f"{api}{page}", timeout=15) as response:
-                batch = json.load(response)
-            dates += [r["published_at"][:10] for r in batch if not r["draft"]]
-            if len(batch) < 100:
-                break
-            page += 1
-        data = dict(count=len(dates), first=min(dates), last=max(dates))
-    except (OSError, ValueError) as e:  # offline, rate limit, bad answer
-        data = json.loads(saved.read_text(encoding="utf-8"))
-        print(f"WARNING: GitHub releases not refreshed ({e}): using {data}", file=sys.stderr)
-        return data
-    saved.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return data
-
-
-MONTHS = ("January February March April May June July August September October November December").split()
-RELEASES = releases()
-_first, _last = date.fromisoformat(RELEASES["first"]), date.fromisoformat(RELEASES["last"])
-
 # (icon or image, figure, caption, link)
 LASTING = [
-    ("bi-calendar-check", "Since 2015", "On GitHub since April 2015, first under the name Jerkar.",
-     f"{REPO_URL}/graphs/contributors"),
-    ("bi-tags", f'{RELEASES["count"]} releases',
-     f"Published since {MONTHS[_first.month - 1]} {_first.year}, the last on "
-     f"{_last.day} {MONTHS[_last.month - 1]} {_last.year}.", f"{REPO_URL}/releases"),
     ("bi-shield-check", "Apache 2.0", "Use it, fork it, ship it: the license lets you.", f"{REPO_URL}/blob/master/LICENSE"),
     ("img/OW2_Logo_Evolution_FullColors_Marged_RGB-01.svg", "Supported by OW2", "The open-source software consortium.",
      "https://projects.ow2.org/view/jeka"),
@@ -759,7 +723,7 @@ section{padding:120px 0}
 .p0 p,.p2 p,.p3 p{opacity:.9}
 .lasting{margin-top:96px}
 .lasting h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0}
-.lasting-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:28px}
+.lasting-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
 .lasting-fact{display:block;border:2px solid #ece8fb;border-radius:24px;padding:26px 24px;text-decoration:none;transition:border-color .2s}
 .lasting-fact:hover{border-color:var(--violet)}
 .lasting-fact i,.lasting-fact img{display:block;height:32px;font-size:28px;line-height:32px;color:var(--violet)}
