@@ -26,6 +26,8 @@ To preview locally, serve the repo root with any static server, for example `pyt
   - the hero's build files (`BENCH_PROPS`, `BENCH_DEPS`) are the benchmark's Spring Boot app, not the `index.html` examples. The page compares their line count with the Gradle and Maven files of `minimal-builds/` in `jeka-dev/benchmark-jeka-maven-gradle` (`MINIMAL_BUILDS`): three equivalent builds, checked by a workflow there. Never compare with the benchmark's own `pom.xml` and `build.gradle`, which do more.
   - the yellow band (`FACTS`) and the benchmark section (`BENCH`) quote the published benchmark; keep them consistent with each other. The Docker image figures are those with Jib for every tool: the default builds don't compare (buildpacks for Maven and Gradle, a Dockerfile for JeKa and Mill).
   - the hero's speed line (`SPEED`) links to the figures of `#benchmark`. Keep it short, and keep "from the first command": JeKa leads from cold, and warm Gradle stays slightly ahead.
+  - the menu's logo is JeKa's usual pink and violet knight (`img/plain-logo.svg`), as on GitHub and the plugin banners (decided by the
+    maintainer on 26 December 2026). Keep its white tile: without it, the knight's base fades into the violet background.
   - the hero shows no install command (decided by the maintainer on 26 December 2026, to keep it light): "Get started" opens the
     installation page of the docs, which leads to the Quick Start.
   - `AGENT_BENCH`, the "In the hands of an AI agent." block, quotes the agent benchmark: update its bars and the Sonnet figures of its note with each new campaign.

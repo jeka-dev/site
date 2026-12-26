@@ -662,7 +662,7 @@ h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif}
 header{position:absolute;top:0;left:0;right:0;z-index:10}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:92px;color:#fff}
 .brand{display:flex;align-items:center;gap:15px;font:700 42px 'Space Grotesk',sans-serif;text-decoration:none}
-.brand img{height:64px}
+.brand img{width:64px;height:64px;padding:7px;border-radius:15px;background:#fff}
 nav{display:flex;gap:26px}
 nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
 nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -853,7 +853,7 @@ def bold():
     return head("bold", "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600", BOLD_CSS) + f"""<body>
 <header>
     <div class="wrap">
-        <a class="brand" href="#"><img src="img/knight-gradient.svg" alt=""> JeKa</a>
+        <a class="brand" href="#"><img src="img/plain-logo.svg" alt=""> JeKa</a>
         <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i class="bi bi-list"></i></button>
         <nav id="site-nav">
             {nav_links()}
