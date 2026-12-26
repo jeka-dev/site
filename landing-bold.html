@@ -203,6 +203,8 @@ section{padding:120px 0}
 .bonus .case{margin-top:0}
 .bonus{background:var(--ink);color:#fff}
 .bonus .case .sec-sub{color:#c9c5e4}
+.bonus{padding:72px 0}.bonus .case>div{min-width:0;max-width:100%}
+.bonus pre.from-source-cmd{padding:14px 18px;margin:4px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;background:rgba(255,255,255,.08);color:var(--yellow)}
 .bonus .case .sec-sub a{color:var(--yellow)}
 .bonus .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
 .ci-split{margin-top:56px;max-width:none}
@@ -578,12 +580,8 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
             <i class="bi bi-git case-icon"></i>
             <div>
                 <h3><span class="case-tag">Bonus</span> Ship tools from source.</h3>
-                <p class="sec-sub">Run an application straight from its Git repository: <code>jeka -r &lt;repo&gt; -p &lt;args&gt;</code>
-                    clones and builds it on the first run, with the JDK it needs, then reuses the build.
-                    <code>jeka app: install</code> turns it into a command on your PATH, as a JVM app or a native executable,
-                    and <code>app: update</code> keeps it current. Repositories outside <code>jeka-dev</code> run only once
-                    you've trusted them. <a href="#demo" data-demo-tab="tab-git">Watch it run</a> or
-                    <a href="https://jeka-dev.github.io/jeka/tutorials/source-runnable-apps/">read the tutorial</a>.</p>
+                <pre class="code from-source-cmd"><code>jeka -r https://github.com/jeka-dev/demo-cowsay -p "Hello JeKa!"</code></pre>
+                <p class="sec-sub"><a href="#demo" data-demo-tab="tab-git">Watch it run &rarr;</a></p>
             </div>
         </div>
     </div>
