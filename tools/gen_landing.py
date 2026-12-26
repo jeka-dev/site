@@ -324,8 +324,9 @@ NAV = [("GitHub", "https://github.com/jeka-dev/jeka", True),
 # integrates with, the demos and the tech grid. No claim on a sober build output: agents read more of it with JeKa.
 PILLARS = [
     dict(icon="bi-braces", title="Java, not XML or a DSL",
-         text="Standard needs go in a properties file. Need a custom task? Add a Java class to your repo and debug it "
-              "in your IDE: no plugin project to create, nothing to publish."),
+         text="Standard needs go in a properties file. For the rest, write Java in your repo: a few classes, a "
+              'complete plugin, even <a href="#ci">your whole CI logic</a>. Test and debug it like any other code, with '
+              "no separate project to publish."),
     dict(icon="bi-cloud-arrow-down", title="Ready on a blank machine",
          text="JeKa fetches the JDK, GraalVM and Node.js your build needs: a fresh CI runner or container builds with "
               "nothing preinstalled."),
