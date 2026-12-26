@@ -133,20 +133,12 @@ class Db extends KBean {
     }
 }"""
 
-# The "Your CI, in Java." section: the workflow keeps its steps, each one a JeKa call, and the logic is a KBean
+# The "Your CI, in Java." section: the workflow only calls JeKa, in one step or several, and the logic is a KBean
 # published as an artifact (com.acme:ci, made up), which each step puts on the classpath with -cp=<coordinate>
 # (docs/reference/command-line.md); the artifact brings its own dependencies (Jackson for ObjectMapper). Checked against
 # the JeKa docs: './jeka' in GitHub Actions and no setup-java step (docs/how-to/network-ci.md), a KBean named after its
 # class ('Ci' is 'ci'), public void methods as commands, possibly throwing checked exceptions (docs/tutorials/basics.md),
 # @JkInject, @JkPropValue, @JkDoc, JkProject.getVersion (core/src/main/java).
-CI_YAML = """# .github/workflows/ci.yml, or .gitlab-ci.yml
-steps:
-  - uses: actions/checkout@v4
-  - run: ./jeka project: test pack   # build and test
-  # the CI logic: a Java artifact, shared by your repos
-  - run: ./jeka -cp=com.acme:ci:1.4 ci: checkRelease
-  - run: ./jeka -cp=com.acme:ci:1.4 ci: deploy"""
-
 CI_JAVA = """public class Ci extends KBean {
 
     @JkInject
@@ -181,19 +173,27 @@ CI_JAVA = """public class Ci extends KBean {
     }
 }"""
 
-CI_ONE_STEP = """- run: >
-    ./jeka -cp=com.acme:ci:1.4
-    project: test pack ci: checkRelease ci: deploy"""
+CI_ONE_STEP = """steps:
+  - uses: actions/checkout@v4
+  - run: >
+      ./jeka -cp=com.acme:ci:1.4
+      project: test pack ci: checkRelease ci: deploy"""
 
-CI_STEPS = """- run: ./jeka project: test pack
-- run: ./jeka -cp=com.acme:ci:1.4 ci: checkRelease
-- run: ./jeka -cp=com.acme:ci:1.4 ci: deploy"""
+CI_STEPS = """steps:
+  - uses: actions/checkout@v4
+  - run: ./jeka project: test pack
+  - run: ./jeka -cp=com.acme:ci:1.4 ci: checkRelease
+  - run: ./jeka -cp=com.acme:ci:1.4 ci: deploy"""
 
 
 def _yaml(src):
     """Highlight a short YAML file: comments, keys and values."""
-    out = []
+    out, folded = [], False
     for line in src.split("\n"):
+        if folded:  # the text of a 'run: >', up to the end: not keys
+            out.append(f'<span class="snippet-token-value">{_esc(line)}</span>')
+            continue
+        folded = line.endswith(": >")
         if line.lstrip().startswith("#"):
             indent = line[:len(line) - len(line.lstrip())]
             out.append(indent + f'<span class="snippet-token-comment">{_esc(line.lstrip())}</span>')
@@ -210,29 +210,23 @@ def _yaml(src):
     return "\n".join(out)
 
 
-CI_CARDS = [
-    dict(file=".github/workflows/ci.yml", title="Your CI keeps its stages",
-         legend="Each step is one JeKa call, so the CI still shows the stages and their progress. <code>-cp</code> "
-                "fetches the CI logic from your Maven repository. Switching CI provider changes these few lines, not "
-                "the logic.",
-         code=_yaml(CI_YAML)),
-    dict(file="com.acme:ci &middot; src/main/java/Ci.java", title="The logic is Java",
-         legend="No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, in a project of "
-                "its own, unit-tested and published like any library, then shared by all your repos. "
-                "<code>jeka -cp=com.acme:ci:1.4 ci: deploy</code> on your laptop does what the pipeline does.",
-         code=_java(CI_JAVA)),
-]
-
-CI_SPLIT_CARDS = [
-    dict(file="One step", title="Simple, as on your laptop",
-         legend="JeKa chains the commands in one call. A failure means reading one log.",
+# Two ways to call the same Java, stacked in the left column; the Java they call, in the right one.
+CI_YAML_CARDS = [
+    dict(file=".github/workflows/ci.yml", title="One step, as on your laptop",
+         legend="JeKa chains the commands in one call. <code>-cp</code> fetches the CI logic from your Maven repository.",
          code=_yaml(CI_ONE_STEP)),
-    dict(file="One step per stage", title="See where it breaks",
-         legend="The CI shows each stage, its time, and can rerun one.",
+    dict(file=".github/workflows/ci.yml", title="Or one step per stage",
+         legend="The CI shows each stage and its time, and where it breaks. Same Java either way.",
          code=_yaml(CI_STEPS)),
 ]
 
-for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE, CI_YAML, CI_JAVA, CI_ONE_STEP, CI_STEPS):
+CI_JAVA_CARD = dict(
+    file="com.acme:ci &middot; src/main/java/Ci.java", title="The logic is Java",
+    legend="No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, unit-tested, and shared "
+           "by all your repos. The same command runs on your laptop.",
+    code=_java(CI_JAVA))
+
+for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE, CI_JAVA, CI_ONE_STEP, CI_STEPS):
     _long = [l for l in _ex.split("\n") if len(l) > 66]
     assert not _long, f"lines too long for a code card: {_long}"
 
@@ -744,8 +738,7 @@ section{padding:120px 0}
 .bonus pre.from-source-cmd{padding:14px 18px;margin:4px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;background:rgba(255,255,255,.08);color:var(--yellow)}
 .bonus .case .sec-sub a{color:var(--yellow)}
 .bonus .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
-.ci-split{margin-top:56px;max-width:none}
-.ci-split-grid{margin-top:24px}
+.code-col{display:flex;flex-direction:column;gap:24px;min-width:0}.code-col .code-card{flex:1 0 auto}
 .case h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
 .case .sec-sub{font-size:17px;max-width:none}
 .case .sec-sub a{color:var(--violet);font-weight:600}
@@ -814,8 +807,8 @@ def bold():
                 <header><span class="fname">{s["file"]}</span><h3>{s["title"]}</h3><p>{s["legend"]}</p></header>
                 {code(s["code"])}
             </article>"""
-    ci_cards = "\n            ".join(card(c) for c in CI_CARDS)
-    ci_split_cards = "\n            ".join(card(c) for c in CI_SPLIT_CARDS)
+    ci_yaml_cards = "\n                ".join(card(c) for c in CI_YAML_CARDS)
+    ci_java_card = card(CI_JAVA_CARD)
 
     def bench_card(b):
         top = max(v for _, v, _ in b["rows"])
@@ -985,11 +978,10 @@ def bold():
         <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
             YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
         <div class="code-grid">
-            {ci_cards}
-        </div>
-        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
-        <div class="code-grid ci-split-grid">
-            {ci_split_cards}
+            <div class="code-col">
+                {ci_yaml_cards}
+            </div>
+            {ci_java_card}
         </div>
     </div>
 </section>

@@ -38,6 +38,8 @@ To preview locally, serve the repo root with any static server, for example `pyt
     (with apps run from their Git repo or installed on the PATH, also wanted by the maintainer), AI agents (offline guide
     and online documentation in one file, `llms-full.txt`). The rest has its own section. The advice on
     migrations (`MIGRATING`) sits at the bottom, under the tech grid.
+  - the "Your CI, in Java." section (`#ci`) has three cards: two short workflows stacked on the left (one step, one step per stage) and
+    the Java they call on the right (decided by the maintainer on 26 December 2026: no third YAML card).
   - the "Ship tools from source." section (`#from-source`) has a title, one command and a link to its video in the demo tabs, no text
     (decided by the maintainer on 26 December 2026): the second "Why JeKa" card, which links to it, says the rest.
   - the "Built to last" block (`LASTING`, under the "Why JeKa" pillars) shows the license and OW2 only: no age of the project, no number or date of releases (decided by the maintainer on 26 December 2026, to keep it light). The maintainer confirmed the OW2 wording ("Supported by OW2") and logo. A "no lock-in" line stays out until a migration back to Maven or Gradle is tested (jeka-dev/jeka#681).

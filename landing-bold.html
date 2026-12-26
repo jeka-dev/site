@@ -207,8 +207,7 @@ section{padding:120px 0}
 .bonus pre.from-source-cmd{padding:14px 18px;margin:4px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;background:rgba(255,255,255,.08);color:var(--yellow)}
 .bonus .case .sec-sub a{color:var(--yellow)}
 .bonus .sec-sub code{font:.9em 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--yellow);white-space:nowrap}
-.ci-split{margin-top:56px;max-width:none}
-.ci-split-grid{margin-top:24px}
+.code-col{display:flex;flex-direction:column;gap:24px;min-width:0}.code-col .code-card{flex:1 0 auto}
 .case h3{font:700 clamp(28px,3.6vw,40px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
 .case .sec-sub{font-size:17px;max-width:none}
 .case .sec-sub a{color:var(--violet);font-weight:600}
@@ -509,18 +508,26 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
         <p class="sec-sub">Pipelines full of bash are hard to test and impossible to run as they run in CI. With JeKa, the
             YAML only calls commands; the logic is a Java project you can test and run anywhere.</p>
         <div class="code-grid">
-            <article class="code-card">
-                <header><span class="fname">.github/workflows/ci.yml</span><h3>Your CI keeps its stages</h3><p>Each step is one JeKa call, so the CI still shows the stages and their progress. <code>-cp</code> fetches the CI logic from your Maven repository. Switching CI provider changes these few lines, not the logic.</p></header>
-                <pre class="code"><code><span class="snippet-token-comment"># .github/workflows/ci.yml, or .gitlab-ci.yml</span>
-<span class="snippet-token-key">steps</span>:
+            <div class="code-col">
+                <article class="code-card">
+                <header><span class="fname">.github/workflows/ci.yml</span><h3>One step, as on your laptop</h3><p>JeKa chains the commands in one call. <code>-cp</code> fetches the CI logic from your Maven repository.</p></header>
+                <pre class="code"><code><span class="snippet-token-key">steps</span>:
   - <span class="snippet-token-key">uses</span>:<span class="snippet-token-value"> actions/checkout@v4</span>
-  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack   </span><span class="snippet-token-comment"># build and test</span>
-  <span class="snippet-token-comment"># the CI logic: a Java artifact, shared by your repos</span>
+  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> &gt;</span>
+<span class="snippet-token-value">      ./jeka -cp=com.acme:ci:1.4</span>
+<span class="snippet-token-value">      project: test pack ci: checkRelease ci: deploy</span></code></pre>
+            </article>
+                <article class="code-card">
+                <header><span class="fname">.github/workflows/ci.yml</span><h3>Or one step per stage</h3><p>The CI shows each stage and its time, and where it breaks. Same Java either way.</p></header>
+                <pre class="code"><code><span class="snippet-token-key">steps</span>:
+  - <span class="snippet-token-key">uses</span>:<span class="snippet-token-value"> actions/checkout@v4</span>
+  - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack</span>
   - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: checkRelease</span>
   - <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: deploy</span></code></pre>
             </article>
+            </div>
             <article class="code-card">
-                <header><span class="fname">com.acme:ci &middot; src/main/java/Ci.java</span><h3>The logic is Java</h3><p>No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, in a project of its own, unit-tested and published like any library, then shared by all your repos. <code>jeka -cp=com.acme:ci:1.4 ci: deploy</code> on your laptop does what the pipeline does.</p></header>
+                <header><span class="fname">com.acme:ci &middot; src/main/java/Ci.java</span><h3>The logic is Java</h3><p>No more <code>curl | jq | sed</code>: plain Java with any library from Maven Central, unit-tested, and shared by all your repos. The same command runs on your laptop.</p></header>
                 <pre class="code"><code><span class="snippet-token-type">public</span> <span class="snippet-token-type">class</span> Ci <span class="snippet-token-type">extends</span> KBean {
 
     <span class="snippet-token-annotation">@JkInject</span>
@@ -554,21 +561,6 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
         <span class="snippet-token-type">return</span> projectKBean.project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">getValue</span>();
     }
 }</code></pre>
-            </article>
-        </div>
-        <p class="sec-sub ci-split">One step or many: same Java either way, only the YAML decides how it's split.</p>
-        <div class="code-grid ci-split-grid">
-            <article class="code-card">
-                <header><span class="fname">One step</span><h3>Simple, as on your laptop</h3><p>JeKa chains the commands in one call. A failure means reading one log.</p></header>
-                <pre class="code"><code>- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> &gt;</span>
-<span class="snippet-token-value">    ./jeka -cp=com.acme:ci:1.4</span>
-    <span class="snippet-token-key">project</span>:<span class="snippet-token-value"> test pack ci: checkRelease ci: deploy</span></code></pre>
-            </article>
-            <article class="code-card">
-                <header><span class="fname">One step per stage</span><h3>See where it breaks</h3><p>The CI shows each stage, its time, and can rerun one.</p></header>
-                <pre class="code"><code>- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka project: test pack</span>
-- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: checkRelease</span>
-- <span class="snippet-token-key">run</span>:<span class="snippet-token-value"> ./jeka -cp=com.acme:ci:1.4 ci: deploy</span></code></pre>
             </article>
         </div>
     </div>
