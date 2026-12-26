@@ -331,7 +331,7 @@ PILLARS = [
               "nothing preinstalled."),
     dict(icon="bi-robot", title="Made for AI agents",
          text="<code>jeka --llms</code> gives them the guide of the installed version, offline. In our benchmark, they "
-              'finish sooner with JeKa, for more tokens. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
+              'finish sooner with JeKa. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
 ]
 
 # Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
