@@ -307,9 +307,8 @@ BUILD_LINES = sum(1 for l in (BENCH_PROPS + "\n" + BENCH_DEPS).split("\n") if l.
 
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
-QUICK_START = "https://jeka-dev.github.io/jeka/quick-start"
-# The command of the hero, as in docs/installation.md
-INSTALL = "curl -sL https://jeka.dev/install.sh | bash -s - install check"
+# "Get started" opens the installation page, which ends with a link to the Quick Start: that page needs the jeka command
+GET_STARTED = "https://jeka-dev.github.io/jeka/installation/"
 DOCS_URL = "https://jeka-dev.github.io/jeka"
 BENCH_URL = "https://jeka-dev.github.io/benchmark-jeka-maven-gradle/"
 AGENT_BENCH_URL = "https://jeka-dev.github.io/benchmark-agent-dev-loop/"
@@ -515,7 +514,7 @@ def nav_links(cls=""):
 
 
 def cta_buttons(primary_cls, secondary_cls):
-    return f"""<a class="{primary_cls}" href="{QUICK_START}" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Quick Start</a>
+    return f"""<a class="{primary_cls}" href="{GET_STARTED}" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Get started</a>
             <a class="{secondary_cls}" href="#demo"><i class="bi bi-play-circle"></i> See it run</a>"""
 
 
@@ -655,26 +654,6 @@ MENU_JS = """<script>
 })();
 </script>"""
 
-COPY_JS = """<script>
-(function () {
-    var btn = document.querySelector('.copy-btn'), cmd = document.getElementById('install-cmd');
-    var icon = btn.querySelector('i');
-    btn.addEventListener('click', function () {
-        function done() {
-            icon.className = 'bi bi-check-lg';
-            btn.setAttribute('aria-label', 'Copied');
-            setTimeout(function () {
-                icon.className = 'bi bi-clipboard';
-                btn.setAttribute('aria-label', 'Copy the install command');
-            }, 2000);
-        }
-        // Without clipboard access, select the command: the reader copies it with the keyboard.
-        function select() { window.getSelection().selectAllChildren(cmd); }
-        if (navigator.clipboard) navigator.clipboard.writeText(cmd.textContent).then(done, select); else select();
-    });
-})();
-</script>"""
-
 BASE_CSS = """
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -730,12 +709,7 @@ h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margi
 .btn-primary{background:#fff;color:var(--violet);box-shadow:0 12px 30px rgba(13,11,31,.25)}
 .btn-dark{background:var(--ink);color:#fff}
 .btn-outline{border:2px solid rgba(255,255,255,.7);color:#fff}
-.install{display:flex;align-items:center;gap:10px;max-width:570px;margin-top:28px;padding:6px 6px 6px 18px;border-radius:14px;background:rgba(13,11,31,.82)}
-.install code{flex:1;min-width:0;font:12.5px/1.6 'JetBrains Mono',ui-monospace,monospace;color:#e9e6ff;overflow-wrap:anywhere}
-.copy-btn{appearance:none;flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
-.copy-btn:hover{background:rgba(255,255,255,.24)}
-.install-note{margin:10px 0 0;font-size:15px;opacity:.92}
-.install-note a{color:#fff;text-underline-offset:3px}
+.install-note{margin:18px 0 0;font-size:15px;opacity:.92}
 .hero-cards{display:flex;flex-direction:column;gap:14px}
 .card-code{background:rgba(13,11,31,.82);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(13,11,31,.35)}
 .card-code .fname{padding:10px 18px;font:600 12px 'JetBrains Mono',monospace;color:#b9b4d9;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -926,11 +900,7 @@ def bold():
             <div class="ctas">
                 {cta_buttons("btn btn-primary", "btn btn-outline")}
             </div>
-            <div class="install">
-                <code id="install-cmd">{INSTALL}</code>
-                <button type="button" class="copy-btn" aria-label="Copy the install command"><i class="bi bi-clipboard"></i></button>
-            </div>
-            <p class="install-note">Installs JeKa on macOS and Linux, no JDK needed. <a href="{DOCS_URL}/installation/" target="_blank" rel="noopener">Windows and other ways</a></p>
+            <p class="install-note">No JDK needed. macOS, Linux and Windows.</p>
         </div>
         <div class="hero-cards">
             <div class="card-code"><div class="fname">jeka.properties</div>{code(HERO_PROPS)}</div>
@@ -1123,7 +1093,6 @@ def bold():
 {footer("")}
 {SMOOTH}
 {MENU_JS}
-{COPY_JS}
 {DEMO_JS}
 {COUNTER}</body>
 </html>
