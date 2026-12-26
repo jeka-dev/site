@@ -308,7 +308,7 @@ MINIMAL_BUILDS_URL = "https://github.com/jeka-dev/benchmark-jeka-maven-gradle/tr
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
 # Leads to the figures: from cold JeKa is first, warm it is close to Gradle and its daemon (4.3 s against 4.0 s for the JAR)
-SPEED = "Fast from the first command. No&nbsp;daemon."
+SPEED = "Fast from the first command, no&nbsp;daemon&nbsp;needed."
 # "Get started" opens the installation page, which ends with a link to the Quick Start: that page needs the jeka command
 GET_STARTED = "https://jeka-dev.github.io/jeka/installation/"
 DOCS_URL = "https://jeka-dev.github.io/jeka"
