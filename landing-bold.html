@@ -354,31 +354,23 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
 <span class="snippet-token-value">    -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp</span></code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka.project.deps</span><h3>Dependencies Declaration</h3><p>Declare dependencies in a specific place for better clarity and separation of concerns.</p><p class="note"><code>[version]</code> pins versions: <code>*</code> covers a whole group and <code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a transitive dependency.</p></header>
-                <pre class="code"><code><span class="snippet-token-version">[version]</span>
+                <header><span class="fname">jeka.project.deps</span><h3>Dependencies</h3><p>One line per dependency, grouped by scope.</p><p class="note"><code>@pom</code> imports a BOM, which sets the versions. <code>!</code> excludes a transitive dependency.</p></header>
+                <pre class="code"><code><span class="snippet-token-section">[version]</span>
 org.springframework.boot:spring-boot-dependencies:<span class="snippet-token-version">4.2.0@pom</span>
-org.projectlombok:*:<span class="snippet-token-version">1.18.44</span>
 
 <span class="snippet-token-section">[compile]</span>
 org.springframework.boot:spring-boot-starter-webmvc
-org.springframework.boot:spring-boot-starter-data-jpa
 com.google.guava:guava:<span class="snippet-token-version">33.5.0-jre</span>
-  <span class="snippet-token-type" style="color:#cc7249;">!</span>com.google.errorprone:error_prone_annotations
-
-<span class="snippet-token-section">[compile-only]</span>
-org.projectlombok:lombok
+  <span class="snippet-token-section">!</span>com.google.errorprone:error_prone_annotations
 
 <span class="snippet-token-section">[runtime]</span>
 org.postgresql:postgresql
 
 <span class="snippet-token-section">[test]</span>
-org.springframework.boot:spring-boot-starter-webmvc-test
-
-<span class="snippet-token-section">[processor]</span>
-org.projectlombok:lombok</code></pre>
+org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka-src/Db.java</span><h3>Your Own Commands</h3><p>Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. <code>@JkPropValue</code> reads settings from properties or environment variables, as the database password here. No plugin to write or publish: JeKa compiles <code>jeka-src</code> for you.</p></header>
+                <header><span class="fname">jeka-src/Db.java</span><h3>Your Own Commands</h3><p>Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. No plugin to write or publish.</p></header>
                 <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"org.flywaydb:flyway-database-postgresql:13.15.0"</span>)
 <span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"org.postgresql:postgresql:42.7.15"</span>)
 <span class="snippet-token-type">class</span> Db <span class="snippet-token-type">extends</span> KBean {
@@ -400,28 +392,19 @@ org.projectlombok:lombok</code></pre>
 }</code></pre>
             </article>
             <article class="code-card">
-                <header><span class="fname">jeka-src/Custom.java</span><h3>Your Logic in the Build</h3><p>Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version and the Git commit.</p></header>
-                <pre class="code"><code><span class="snippet-token-annotation">@JkDep</span>(<span class="snippet-token-string">"com.google.code.gson:gson:2.15.0"</span>)
-<span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
+                <header><span class="fname">jeka-src/Custom.java</span><h3>Your Logic in the Build</h3><p>Add a step in plain Java: here, <code>jeka project: build</code> fails without a license file. <code>@custom=on</code> activates it.</p></header>
+                <pre class="code"><code><span class="snippet-token-type">class</span> Custom <span class="snippet-token-type">extends</span> KBean {
 
-    <span class="snippet-token-annotation">@JkInject</span>
-    <span class="snippet-token-type">private</span> ProjectKBean projectKBean;
-
-    <span class="snippet-token-comment">// Adds a step to the build, run after each compilation</span>
-    <span class="snippet-token-annotation">@Override</span>
-    protected <span class="snippet-token-type">void</span> <span class="snippet-token-method">init</span>() {
-        projectKBean.project.compilation.postCompileActions
-                .<span class="snippet-token-method">append</span>(this::writeInfo);
+    <span class="snippet-token-annotation">@JkPostInit</span>(required = <span class="snippet-token-type">true</span>)
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">postInit</span>(ProjectKBean projectKBean) {
+        projectKBean.project.qualityCheck
+                .<span class="snippet-token-method">add</span>(<span class="snippet-token-string">"license"</span>, this::checkLicense);
     }
 
-    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">writeInfo</span>() {
-        JkProject project = projectKBean.project;
-        String json = <span class="snippet-token-type">new</span> Gson().<span class="snippet-token-method">toJson</span>(Map.<span class="snippet-token-method">of</span>(
-                <span class="snippet-token-string">"version"</span>, project.<span class="snippet-token-method">getVersion</span>().<span class="snippet-token-method">toString</span>(),
-                <span class="snippet-token-string">"commit"</span>, JkGit.<span class="snippet-token-method">of</span>().<span class="snippet-token-method">getCurrentCommit</span>()));
-        Path file = project.flatFacade.<span class="snippet-token-method">getClassDir</span>()
-                .<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"build-info.json"</span>);
-        JkPathFile.<span class="snippet-token-method">of</span>(file).<span class="snippet-token-method">write</span>(json);
+    <span class="snippet-token-type">private</span> <span class="snippet-token-type">void</span> <span class="snippet-token-method">checkLicense</span>() {
+        if (!Files.<span class="snippet-token-method">exists</span>(<span class="snippet-token-method">getBaseDir</span>().<span class="snippet-token-method">resolve</span>(<span class="snippet-token-string">"LICENSE"</span>))) {
+            throw <span class="snippet-token-type">new</span> IllegalStateException(<span class="snippet-token-string">"No license"</span>);
+        }
     }
 }</code></pre>
             </article>

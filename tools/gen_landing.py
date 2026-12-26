@@ -12,32 +12,12 @@ root = Path(sys.argv[1])
 index = (root / "index.html").read_text(encoding="utf-8-sig")
 
 # ---------------------------------------------------------------- shared content
-grid = index[index.index('class="row g-4 snippet-grid"'):index.index('<section id="about">')]
-SNIPPETS = []
-for title, legend, code in re.findall(
-        r'snippet-carousel-title[^>]*>(.*?)</span>\s*<span class="snippet-carousel-legend">(.*?)</span>'
-        r'.*?<pre class="snippet-carousel-body"><code>(.*?)</code></pre>', grid, re.S):
-    SNIPPETS.append(dict(title=title.strip(), legend=legend.strip(), code=code.rstrip()))
-assert len(SNIPPETS) == 4, SNIPPETS
-FILES = ["jeka.properties", "jeka.project.deps", "jeka-src/Custom.java", "jeka-src/Task.java"]
-for s, f in zip(SNIPPETS, FILES):
-    s["file"] = f
-
-# Syntax notes added under the legends on landing-bold.html only, for readers who have never seen JeKa.
-SYNTAX_NOTES = {
-    "Dependencies Declaration": "<code>[version]</code> pins versions: <code>*</code> covers a whole group and "
-                                "<code>@pom</code> imports a BOM. An indented <code>!</code> line excludes a "
-                                "transitive dependency.",
-}
-assert set(SYNTAX_NOTES) <= {s["title"] for s in SNIPPETS}, "a SYNTAX_NOTES key no longer matches a snippet title"
-for s in SNIPPETS:
-    if s["title"] in SYNTAX_NOTES:
-        s["note"] = SYNTAX_NOTES[s["title"]]
-
 def _tok(line):
     """Highlight one line of a properties or deps file with the snippet-token classes."""
     if not line:
         return ""
+    if line.startswith("  !"):  # an excluded transitive dependency
+        return f'  <span class="snippet-token-section">!</span>{line[3:]}'
     if line.startswith("["):
         return f'<span class="snippet-token-section">{line}</span>'
     parts = line.split(":")
@@ -84,9 +64,9 @@ def _java(src):
 
 
 # The code cards of "Show me the code". Keys and APIs are checked against the JeKa docs and sources (~/IdeaProjects/jeka):
-# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkInject (in 0.12.4), KBean.init, JkDep, JkPropValue, JkGit.getCurrentCommit,
-# JkPathFile.write, JkProjectFlatFacade.getClassDir, JkRunnables.append(Runnable...) (core/src/main/java). Library versions are
-# the latest on Maven Central when written (Gson 2.15.0, Flyway 13.15.0, PostgreSQL driver 42.7.15).
+# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkDep, JkPropValue, JkPostInit,
+# JkProject.qualityCheck (core/src/main/java). Library versions are the latest on Maven Central when written (Flyway 13.15.0,
+# PostgreSQL driver 42.7.15).
 PROPS_EXAMPLE = """jeka.version=0.12.4
 jeka.java.version=25
 
@@ -102,27 +82,34 @@ jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
 @docker.jvmAgents.otel.optionLine=\\
     -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp"""
 
-CUSTOM_EXAMPLE = """@JkDep("com.google.code.gson:gson:2.15.0")
-class Custom extends KBean {
+DEPS_EXAMPLE = """[version]
+org.springframework.boot:spring-boot-dependencies:4.2.0@pom
 
-    @JkInject
-    private ProjectKBean projectKBean;
+[compile]
+org.springframework.boot:spring-boot-starter-webmvc
+com.google.guava:guava:33.5.0-jre
+  !com.google.errorprone:error_prone_annotations
 
-    // Adds a step to the build, run after each compilation
-    @Override
-    protected void init() {
-        projectKBean.project.compilation.postCompileActions
-                .append(this::writeInfo);
+[runtime]
+org.postgresql:postgresql
+
+[test]
+org.springframework.boot:spring-boot-starter-webmvc-test"""
+
+# Run with JeKa 0.12.4, with '@custom=on' in jeka.properties: 'jeka project: build' fails with "No license", and
+# passes once the file is there.
+CUSTOM_EXAMPLE = """class Custom extends KBean {
+
+    @JkPostInit(required = true)
+    private void postInit(ProjectKBean projectKBean) {
+        projectKBean.project.qualityCheck
+                .add("license", this::checkLicense);
     }
 
-    private void writeInfo() {
-        JkProject project = projectKBean.project;
-        String json = new Gson().toJson(Map.of(
-                "version", project.getVersion().toString(),
-                "commit", JkGit.of().getCurrentCommit()));
-        Path file = project.flatFacade.getClassDir()
-                .resolve("build-info.json");
-        JkPathFile.of(file).write(json);
+    private void checkLicense() {
+        if (!Files.exists(getBaseDir().resolve("LICENSE"))) {
+            throw new IllegalStateException("No license");
+        }
     }
 }"""
 
@@ -249,7 +236,6 @@ for _ex in (PROPS_EXAMPLE, CUSTOM_EXAMPLE, COMMAND_EXAMPLE, CI_YAML, CI_JAVA, CI
     _long = [l for l in _ex.split("\n") if len(l) > 66]
     assert not _long, f"lines too long for a code card: {_long}"
 
-_DEPS = next(s for s in SNIPPETS if s["title"] == "Dependencies Declaration")
 CODE_CARDS = [
     dict(file="jeka.properties", title="Build Configuration",
          legend="Versions, plugins and their settings, down to the agents of the Docker image.",
@@ -257,17 +243,17 @@ CODE_CARDS = [
               '<a href="https://jeka-dev.github.io/jeka/reference/properties/#kbean-field-value-injection" target="_blank" '
               'rel="noopener">How it works</a>',
          code=_props(PROPS_EXAMPLE)),
-    dict(file="jeka.project.deps", title=_DEPS["title"], legend=re.sub(r"\s*<br\s*/?>\s*", " ", _DEPS["legend"]), note=_DEPS.get("note"),
-         code=_DEPS["code"]),
+    dict(file="jeka.project.deps", title="Dependencies",
+         legend="One line per dependency, grouped by scope.",
+         note="<code>@pom</code> imports a BOM, which sets the versions. <code>!</code> excludes a transitive dependency.",
+         code="\n".join(_tok(line) for line in DEPS_EXAMPLE.split("\n"))),
     dict(file="jeka-src/Db.java", title="Your Own Commands",
          legend="Public methods are commands: <code>jeka db: migrate</code> runs Flyway, on your machine or in CI. "
-                "<code>@JkPropValue</code> reads settings from properties or environment variables, as the database "
-                "password here. No plugin to write or publish: JeKa compiles <code>jeka-src</code> for you.",
+                "No plugin to write or publish.",
          code=_java(COMMAND_EXAMPLE)),
     dict(file="jeka-src/Custom.java", title="Your Logic in the Build",
-         legend="Hook any Java code into the build, with any library from Maven Central: <code>@JkDep</code> puts it on "
-                "the build's classpath. Here, each compilation writes a <code>build-info.json</code> with the version "
-                "and the Git commit.",
+         legend="Add a step in plain Java: here, <code>jeka project: build</code> fails without a license file. "
+                "<code>@custom=on</code> activates it.",
          code=_java(CUSTOM_EXAMPLE)),
 ]
 
