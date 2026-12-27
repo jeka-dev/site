@@ -371,7 +371,7 @@ TECHS = [("Maven", f"{DOCS_URL}/reference/kbeans-maven/", "maven.png"),
 # The cards wrap in centred rows (CSS .techs), so any count works: an incomplete last row is centred.
 
 
-# ---------------------------------------------------------------- "Built to last" block
+# ---------------------------------------------------------------- "Open source" block
 # Only facts anyone can check. The maintainer confirmed the OW2 wording and logo. Left out until backed
 # (jeka-dev/jeka#681): "no lock-in" (needs a tested migration back to Maven or Gradle).
 REPO_URL = "https://github.com/jeka-dev/jeka"
@@ -847,8 +847,8 @@ def bold():
         <div class="pillars">
             {pillars}
         </div>
-        <div class="lasting" id="built-to-last">
-            <h3>Built to last.</h3>
+        <div class="lasting" id="open-source">
+            <h3>Open source.</h3>
             <div class="lasting-facts">
                 {lasting}
             </div>
