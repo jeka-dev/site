@@ -273,7 +273,11 @@ MINIMAL_BUILDS_URL = "https://github.com/jeka-dev/benchmark-jeka-maven-gradle/tr
 TITLE = "The build tool that speaks Java"
 SUBTITLE = "Configure with properties. Customize with Java."
 # Heads the yellow band, above FACTS, and leads to the figures: from cold JeKa is first, warm it is close to Gradle and its daemon (4.3 s against 4.0 s for the JAR)
-SPEED = "Fast from the first command, no&nbsp;daemon&nbsp;needed."
+SPEED = "Light, and fast from the first command: no&nbsp;daemon&nbsp;needed."
+# The three messages put forward in the hero (maintainer, 1 January 2027): (icon, text, anchor of the proof on the page).
+HERO_POINTS = [("bi-feather", "Light", "#facts"),
+               ("bi-lightning-charge-fill", "Fast from cold", "#benchmark"),
+               ("bi-robot", "Optimized for AI agents", "#agents")]
 # "Get started" opens the installation page, which ends with a link to the Quick Start: that page needs the jeka command
 GET_STARTED = "https://jeka-dev.github.io/jeka/installation/"
 DOCS_URL = "https://jeka-dev.github.io/jeka"
@@ -296,19 +300,22 @@ PILLARS = [
          text="JeKa fetches the JDK, GraalVM and Node.js your build needs, even on a fresh CI runner. It also "
               '<a href="#demo" data-demo-tab="tab-git">runs apps straight from their Git repo</a>, or installs them as commands on your '
               "PATH, on the JVM or as native executables."),
-    dict(icon="bi-robot", title="Made for AI agents",
+    dict(icon="bi-robot", title="Optimized for AI agents",
          text="<code>jeka --llms</code> gives them the guide of the installed version, offline. Online, "
               '<a href="https://jeka-dev.github.io/jeka/llms-full.txt" target="_blank" rel="noopener">one file</a> holds '
-              'the whole documentation. In our benchmark, they '
-              'finish sooner with JeKa. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
+              'the whole documentation. We put JeKa in the hands of coding agents, and fix what slows them down: in our '
+              'benchmark, they finish sooner with it. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
 ]
 
-# Short facts shown under the hero: (icon, figure, caption, anchor in the benchmark report or None).
+# Short facts shown under the hero: (icon, figure, caption, link or None). The size is the one of dev.jeka.jeka-core.jar in
+# the 0.12.5 distribution (2,105,193 bytes): check it at each release. The agent figure is the one of AGENT_BENCH, with its
+# cost in tokens.
 # They must not repeat the pillars, and benchmark figures must match BENCH below.
-FACTS = [("bi-feather", "&lt; 2 MB", "single zero-dependency JAR", None),
-         ("bi-stopwatch", "11.0 s", "first test run in a fresh sandbox (Maven 14.9 s, Mill 19.7 s, Gradle 27.7 s)", "#agent"),
-         ("bi-arrow-repeat", "4.3 s", "warm JAR build with its tests, no daemon (Gradle 4.0 s with its daemon, 11.2 s without; "
-                                      "Maven 5.4 s, Mill 7.1 s)", "#local")]
+FACTS = [("bi-feather", "2.1 MB", "single zero-dependency JAR", None),
+         ("bi-stopwatch", "11.0&nbsp;s", "first test run in a fresh sandbox (Maven 14.9&nbsp;s, Mill 19.7&nbsp;s, Gradle 27.7&nbsp;s)", f"{BENCH_URL}#agent"),
+         ("bi-arrow-repeat", "4.3&nbsp;s", "warm JAR build with its tests (Gradle 4.0&nbsp;s with its daemon, 11.2&nbsp;s without; "
+                                      "Maven 5.4&nbsp;s, Mill 7.1&nbsp;s)", f"{BENCH_URL}#local"),
+         ("bi-robot", "216&nbsp;s", "of builds in an AI agent's session (Maven 287&nbsp;s, Gradle 292&nbsp;s), for more tokens", "#agents")]
 
 # Figures from the published benchmark (campaign of 14 December 2026, JeKa 0.11.81). Only quote its own numbers,
 # and keep the "no tool wins everywhere" caveat next to them. Gradle and Mill run with their daemon, as in the
@@ -629,9 +636,12 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center}
 h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margin:26px 0 24px;font-weight:700}
 .lead{font-size:clamp(19px,2.2vw,24px);margin:0;opacity:.95;font-weight:500}
+.points{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.points a{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(13,11,31,.28);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
+.points a:hover{background:rgba(13,11,31,.45)}.points i{color:var(--yellow)}
 .speed{grid-column:1/-1;margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-weight:700}
 .speed i{color:var(--violet)}.speed a{color:inherit;text-decoration:none}.speed a:hover{text-decoration:underline;text-underline-offset:4px}
-.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:17px 30px;border-radius:999px;font:700 16px 'Inter',sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
 .btn-primary{background:#fff;color:var(--violet);box-shadow:0 12px 30px rgba(13,11,31,.25)}
@@ -648,12 +658,12 @@ h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margi
 .hero-note a{color:#fff;text-underline-offset:3px}
 .hero-note b{font-weight:700}
 .stats{background:var(--yellow);color:var(--ink)}
-.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:32px;padding-bottom:36px}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:32px;padding-bottom:36px}
 a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-.stat{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
-.stat i{grid-row:span 2;font-size:38px;color:var(--violet)}
+.stat{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:start;align-items:center;row-gap:6px}
+.stat i{font-size:32px;color:var(--violet)}
 .stat b{font:700 clamp(30px,3.6vw,44px)/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
-.stat span{font-weight:600;font-size:15px;opacity:.8}
+.stat span{grid-column:1/-1;font-weight:600;font-size:15px;opacity:.8}
 .demo{background:var(--ink);color:#fff;text-align:center}
 .demo .sec-sub{margin:0 auto;color:#c9c5e4}
 .demo-tabs{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;margin:8px 0 28px;border-radius:999px;background:rgba(255,255,255,.07)}
@@ -748,6 +758,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
  .code-grid,.bench,.bench.three,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
@@ -769,9 +780,10 @@ footer a:hover{color:#fff}
 
 def bold():
     facts_bold = "\n        ".join(
-        (f'<a class="stat" href="{BENCH_URL}{anchor}">' if anchor else '<div class="stat">')
+        (f'<a class="stat" href="{anchor}">' if anchor else '<div class="stat">')
         + f'<i class="bi {ic}"></i><b>{big}</b><span>{small}</span>' + ("</a>" if anchor else "</div>")
         for ic, big, small, anchor in FACTS)
+    points = "".join(f'<a href="{href}"><i class="bi {ic}"></i> {text}</a>' for ic, text, href in HERO_POINTS)
     pillars = "\n            ".join(
         f'<div class="pillar p{i}"><span class="n">0{i + 1}</span><i class="bi {p["icon"]}"></i><h3>{p["title"]}</h3><p>{p["text"]}</p></div>'
         for i, p in enumerate(PILLARS))
@@ -819,6 +831,7 @@ def bold():
         <div>
             <h1>{TITLE}</h1>
             <p class="lead">{SUBTITLE}</p>
+            <p class="points">{points}</p>
             <div class="ctas">
                 {cta_buttons("btn btn-primary", "btn btn-outline")}
             </div>
@@ -833,7 +846,7 @@ def bold():
     </div>
 </section>
 
-<div class="stats">
+<div class="stats" id="facts">
     <div class="wrap">
         <p class="speed"><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> {SPEED}</a></p>
         {facts_bold}
@@ -934,7 +947,7 @@ def bold():
             {bench}
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, <b>but JeKa stays within a second, with no daemon.</b> From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
+            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, <b>but JeKa stays within a second, with no daemon.</b> From cold, on a new CI runner or sandbox, JeKa leads. After a change, JeKa compiles only the Kotlin files it affects; for Java, this is experimental and off by default. Measured with JeKa 0.11.81.</p>
             <a href="{BENCH_URL}">Read the full report &rarr;</a>
         </div>
 

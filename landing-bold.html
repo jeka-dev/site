@@ -107,9 +107,12 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center}
 h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margin:26px 0 24px;font-weight:700}
 .lead{font-size:clamp(19px,2.2vw,24px);margin:0;opacity:.95;font-weight:500}
+.points{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.points a{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(13,11,31,.28);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
+.points a:hover{background:rgba(13,11,31,.45)}.points i{color:var(--yellow)}
 .speed{grid-column:1/-1;margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-weight:700}
 .speed i{color:var(--violet)}.speed a{color:inherit;text-decoration:none}.speed a:hover{text-decoration:underline;text-underline-offset:4px}
-.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:17px 30px;border-radius:999px;font:700 16px 'Inter',sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
 .btn-primary{background:#fff;color:var(--violet);box-shadow:0 12px 30px rgba(13,11,31,.25)}
@@ -126,12 +129,12 @@ h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.045em;margi
 .hero-note a{color:#fff;text-underline-offset:3px}
 .hero-note b{font-weight:700}
 .stats{background:var(--yellow);color:var(--ink)}
-.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:32px;padding-bottom:36px}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:32px;padding-bottom:36px}
 a.stat{text-decoration:none;color:inherit}a.stat:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-.stat{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
-.stat i{grid-row:span 2;font-size:38px;color:var(--violet)}
+.stat{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:start;align-items:center;row-gap:6px}
+.stat i{font-size:32px;color:var(--violet)}
 .stat b{font:700 clamp(30px,3.6vw,44px)/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
-.stat span{font-weight:600;font-size:15px;opacity:.8}
+.stat span{grid-column:1/-1;font-weight:600;font-size:15px;opacity:.8}
 .demo{background:var(--ink);color:#fff;text-align:center}
 .demo .sec-sub{margin:0 auto;color:#c9c5e4}
 .demo-tabs{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;margin:8px 0 28px;border-radius:999px;background:rgba(255,255,255,.07)}
@@ -226,6 +229,7 @@ footer a:hover{color:#fff}
 .snippet-token-method{color:#7ef0c2}.snippet-token-string{color:#c3f584}.snippet-token-section{color:#ffb35c}
 .snippet-token-annotation{color:#d9bdff}.snippet-token-comment{color:#8580ad;font-style:italic}.snippet-token-version{color:#74d68a}
 @media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
  .code-grid,.bench,.bench.three,.pillars,.lasting-facts{grid-template-columns:minmax(0,1fr)}
  .hero-cards .card-code:first-child{width:auto;margin-left:0}}
 @media (max-width:720px){.stats .wrap{grid-template-columns:1fr;gap:20px}.pillars{grid-template-columns:1fr}.hero{padding:130px 0 80px}section{padding:80px 0}
@@ -264,6 +268,7 @@ footer a:hover{color:#fff}
         <div>
             <h1>The build tool that speaks Java</h1>
             <p class="lead">Configure with properties. Customize with Java.</p>
+            <p class="points"><a href="#facts"><i class="bi bi-feather"></i> Light</a><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> Fast from cold</a><a href="#agents"><i class="bi bi-robot"></i> Optimized for AI agents</a></p>
             <div class="ctas">
                 <a class="btn btn-primary" href="https://jeka-dev.github.io/jeka/installation/" target="_blank" rel="noopener"><i class="bi bi-cloud-arrow-down-fill"></i> Get started</a>
             <a class="btn btn-outline" href="#demo"><i class="bi bi-play-circle"></i> See it run</a>
@@ -292,12 +297,13 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
     </div>
 </section>
 
-<div class="stats">
+<div class="stats" id="facts">
     <div class="wrap">
-        <p class="speed"><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> Fast from the first command, no&nbsp;daemon&nbsp;needed.</a></p>
-        <div class="stat"><i class="bi bi-feather"></i><b>&lt; 2 MB</b><span>single zero-dependency JAR</span></div>
-        <a class="stat" href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent"><i class="bi bi-stopwatch"></i><b>11.0 s</b><span>first test run in a fresh sandbox (Maven 14.9 s, Mill 19.7 s, Gradle 27.7 s)</span></a>
-        <a class="stat" href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#local"><i class="bi bi-arrow-repeat"></i><b>4.3 s</b><span>warm JAR build with its tests, no daemon (Gradle 4.0 s with its daemon, 11.2 s without; Maven 5.4 s, Mill 7.1 s)</span></a>
+        <p class="speed"><a href="#benchmark"><i class="bi bi-lightning-charge-fill"></i> Light, and fast from the first command: no&nbsp;daemon&nbsp;needed.</a></p>
+        <div class="stat"><i class="bi bi-feather"></i><b>2.1 MB</b><span>single zero-dependency JAR</span></div>
+        <a class="stat" href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#agent"><i class="bi bi-stopwatch"></i><b>11.0&nbsp;s</b><span>first test run in a fresh sandbox (Maven 14.9&nbsp;s, Mill 19.7&nbsp;s, Gradle 27.7&nbsp;s)</span></a>
+        <a class="stat" href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/#local"><i class="bi bi-arrow-repeat"></i><b>4.3&nbsp;s</b><span>warm JAR build with its tests (Gradle 4.0&nbsp;s with its daemon, 11.2&nbsp;s without; Maven 5.4&nbsp;s, Mill 7.1&nbsp;s)</span></a>
+        <a class="stat" href="#agents"><i class="bi bi-robot"></i><b>216&nbsp;s</b><span>of builds in an AI agent's session (Maven 287&nbsp;s, Gradle 292&nbsp;s), for more tokens</span></a>
     </div>
 </div>
 
@@ -308,7 +314,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <div class="pillars">
             <div class="pillar p0"><span class="n">01</span><i class="bi bi-braces"></i><h3>Java, not XML or a DSL</h3><p>Standard needs go in a properties file. For the rest, write Java in your repo: a few classes, a complete plugin, even <a href="#ci">your whole CI logic</a>. Test and debug it like any other code, with no separate project to publish.</p></div>
             <div class="pillar p1"><span class="n">02</span><i class="bi bi-cloud-arrow-down"></i><h3>Ready on a blank machine</h3><p>JeKa fetches the JDK, GraalVM and Node.js your build needs, even on a fresh CI runner. It also <a href="#demo" data-demo-tab="tab-git">runs apps straight from their Git repo</a>, or installs them as commands on your PATH, on the JVM or as native executables.</p></div>
-            <div class="pillar p2"><span class="n">03</span><i class="bi bi-robot"></i><h3>Made for AI agents</h3><p><code>jeka --llms</code> gives them the guide of the installed version, offline. Online, <a href="https://jeka-dev.github.io/jeka/llms-full.txt" target="_blank" rel="noopener">one file</a> holds the whole documentation. In our benchmark, they finish sooner with JeKa. <a href="#agents">See&nbsp;the&nbsp;figures</a>.</p></div>
+            <div class="pillar p2"><span class="n">03</span><i class="bi bi-robot"></i><h3>Optimized for AI agents</h3><p><code>jeka --llms</code> gives them the guide of the installed version, offline. Online, <a href="https://jeka-dev.github.io/jeka/llms-full.txt" target="_blank" rel="noopener">one file</a> holds the whole documentation. We put JeKa in the hands of coding agents, and fix what slows them down: in our benchmark, they finish sooner with it. <a href="#agents">See&nbsp;the&nbsp;figures</a>.</p></div>
         </div>
         <div class="lasting" id="open-source">
             <h3>Open source.</h3>
@@ -471,7 +477,7 @@ org.springframework.boot:spring-boot-starter-webmvc-test</code></pre>
             <div class="bench-card"><h3>JAR build, warm</h3><p class="ctx">Workstation, caches and daemons warm</p><div class="bar"><span>Maven</span><span class="track"><span class="fill" style="display:block;width:76.1%"></span></span><span class="val">5.4 s</span></div><div class="bar jeka"><span>JeKa</span><span class="track"><span class="fill" style="display:block;width:60.6%"></span></span><span class="val">4.3 s</span></div><div class="bar"><span>Gradle</span><span class="track"><span class="fill" style="display:block;width:56.3%"></span></span><span class="val">4.0 s</span></div><div class="bar"><span>Mill</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="val">7.1 s</span></div></div>
         </div>
         <div class="bench-note">
-            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, <b>but JeKa stays within a second, with no daemon.</b> From cold, on a new CI runner or sandbox, JeKa leads. Change one source and JeKa recompiles them all: there is no incremental compilation.</p>
+            <p><b>No tool wins everywhere.</b> Warm, Gradle and its daemon are fastest to compile, build the JAR and test after an edit, <b>but JeKa stays within a second, with no daemon.</b> From cold, on a new CI runner or sandbox, JeKa leads. After a change, JeKa compiles only the Kotlin files it affects; for Java, this is experimental and off by default. Measured with JeKa 0.11.81.</p>
             <a href="https://jeka-dev.github.io/benchmark-jeka-maven-gradle/">Read the full report &rarr;</a>
         </div>
 
