@@ -271,7 +271,7 @@ footer a:hover{color:#fff}
             <p class="install-note">No JDK needed. macOS, Linux and Windows.</p>
         </div>
         <div class="hero-cards">
-            <div class="card-code"><div class="fname">jeka.properties</div><pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.12.4</span>
+            <div class="card-code"><div class="fname">jeka.properties</div><pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.12.5</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
 
 <span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin</span>
@@ -331,7 +331,7 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
         <div class="code-grid">
             <article class="code-card">
                 <header><span class="fname">jeka.properties</span><h3>Build Configuration</h3><p>Versions, plugins and their settings, down to the agents of the Docker image.</p><p class="note">Keys starting with <code>@</code> set the options of a plugin or a built-in component. <a href="https://jeka-dev.github.io/jeka/reference/properties/#kbean-field-value-injection" target="_blank" rel="noopener">How it works</a></p></header>
-                <pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.12.4</span>
+                <pre class="code"><code><span class="snippet-token-key">jeka.version</span>=<span class="snippet-token-value">0.12.5</span>
 <span class="snippet-token-key">jeka.java.version</span>=<span class="snippet-token-value">25</span>
 
 <span class="snippet-token-key">jeka.classpath</span>=<span class="snippet-token-value">dev.jeka:springboot-plugin dev.jeka:jacoco-plugin</span>
@@ -339,11 +339,11 @@ org.springframework.boot:spring-boot-starter-test</code></pre></div>
 <span class="snippet-token-key">@springboot</span>=<span class="snippet-token-value">on</span>
 <span class="snippet-token-key">@jacoco</span>=<span class="snippet-token-value">on</span>
 <span class="snippet-token-key">@project.gitVersioning.enable</span>=<span class="snippet-token-value">true</span>
-<span class="snippet-token-key">@docker.jvmBaseImage</span>=<span class="snippet-token-value">amazoncorretto:25</span>
+<span class="snippet-token-key">@docker.jvmImage.base</span>=<span class="snippet-token-value">amazoncorretto:25</span>
 
-<span class="snippet-token-key">@docker.jvmAgents.otel.coordinate</span>=<span class="snippet-token-value">\</span>
+<span class="snippet-token-key">@docker.jvmImage.agents.otel.coordinate</span>=<span class="snippet-token-value">\</span>
 <span class="snippet-token-value">    io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0</span>
-<span class="snippet-token-key">@docker.jvmAgents.otel.optionLine</span>=<span class="snippet-token-value">\</span>
+<span class="snippet-token-key">@docker.jvmImage.agents.otel.optionLine</span>=<span class="snippet-token-value">\</span>
 <span class="snippet-token-value">    -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp</span></code></pre>
             </article>
             <article class="code-card">

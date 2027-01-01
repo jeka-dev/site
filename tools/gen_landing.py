@@ -64,10 +64,10 @@ def _java(src):
 
 
 # The code cards of "Show me the code". Keys and APIs are checked against the JeKa docs and sources (~/IdeaProjects/jeka):
-# jeka.properties keys (docs/reference, DockerKBean.jvmBaseImage); JkDep, JkPropValue, JkPostInit,
+# jeka.properties keys (docs/reference, DockerKBean.jvmImage); JkDep, JkPropValue, JkPostInit,
 # JkProject.qualityCheck (core/src/main/java). Library versions are the latest on Maven Central when written (Flyway 13.15.0,
 # PostgreSQL driver 42.7.15).
-PROPS_EXAMPLE = """jeka.version=0.12.4
+PROPS_EXAMPLE = """jeka.version=0.12.5
 jeka.java.version=25
 
 jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
@@ -75,11 +75,11 @@ jeka.classpath=dev.jeka:springboot-plugin dev.jeka:jacoco-plugin
 @springboot=on
 @jacoco=on
 @project.gitVersioning.enable=true
-@docker.jvmBaseImage=amazoncorretto:25
+@docker.jvmImage.base=amazoncorretto:25
 
-@docker.jvmAgents.otel.coordinate=\\
+@docker.jvmImage.agents.otel.coordinate=\\
     io.opentelemetry.javaagent:opentelemetry-javaagent:2.16.0
-@docker.jvmAgents.otel.optionLine=\\
+@docker.jvmImage.agents.otel.optionLine=\\
     -Dotel.traces.exporter=otlp,-Dotel.metrics.exporter=otlp"""
 
 DEPS_EXAMPLE = """[version]
@@ -244,11 +244,11 @@ CODE_CARDS = [
 
 # The complete build files of the benchmark's Spring Boot app (jeka-dev/benchmark-jeka-maven-gradle, measured
 # commit c95ef7e). jeka.project.deps is verbatim but writes the BOM with the @pom syntax. jeka.properties drops the lines the build does not need
-# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.12.4), where the native dependency
+# (jeka.java.distrib, jeka.dep.engine, jeka.kbean.default) and moves to the latest JeKa release (0.12.5), where the native dependency
 # engine is the default. Non-blank lines: 4 + 8 = 12.
 # Compared with the equivalent files of minimal-builds/ in the benchmark repo (same content, checked by its CI), not with the
 # benchmark's own pom.xml and build.gradle: these also make the native executable and the image with Jib.
-BENCH_PROPS = """jeka.version=0.12.4
+BENCH_PROPS = """jeka.version=0.12.5
 jeka.java.version=25
 
 jeka.classpath=dev.jeka:springboot-plugin
