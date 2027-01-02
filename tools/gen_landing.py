@@ -304,7 +304,7 @@ PILLARS = [
          text="<code>jeka --llms</code> gives them the guide of the installed version, offline. Online, "
               '<a href="https://jeka-dev.github.io/jeka/llms-full.txt" target="_blank" rel="noopener">one file</a> holds '
               'the whole documentation. We put JeKa in the hands of coding agents, and fix what slows them down: in our '
-              'benchmark, they finish sooner with it. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
+              'benchmark, Opus 5.6 finishes sooner with it. <a href="#agents">See&nbsp;the&nbsp;figures</a>.'),
 ]
 
 # Short facts shown under the hero: (icon, figure, caption, link or None). The size is the one of dev.jeka.jeka-core.jar in
@@ -315,7 +315,7 @@ FACTS = [("bi-feather", "2.1 MB", "single zero-dependency JAR", None),
          ("bi-stopwatch", "11.0&nbsp;s", "first test run in a fresh sandbox (Maven 14.9&nbsp;s, Mill 19.7&nbsp;s, Gradle 27.7&nbsp;s)", f"{BENCH_URL}#agent"),
          ("bi-arrow-repeat", "4.3&nbsp;s", "warm JAR build with its tests (Gradle 4.0&nbsp;s with its daemon, 11.2&nbsp;s without; "
                                       "Maven 5.4&nbsp;s, Mill 7.1&nbsp;s)", f"{BENCH_URL}#local"),
-         ("bi-robot", "216&nbsp;s", "of builds in an AI agent's session (Maven 287&nbsp;s, Gradle 292&nbsp;s), for more tokens", "#agents")]
+         ("bi-robot", "223&nbsp;s", "of builds in an AI agent's session with Opus 5.6 (Maven 289&nbsp;s, Gradle 261&nbsp;s), for more tokens", "#agents")]
 
 # Figures from the published benchmark (campaign of 14 December 2026, JeKa 0.11.81). Only quote its own numbers,
 # and keep the "no tool wins everywhere" caveat next to them. Gradle and Mill run with their daemon, as in the
@@ -331,16 +331,16 @@ BENCH = [
          rows=[("Maven", 5.4, "5.4 s"), ("JeKa", 4.3, "4.3 s"), ("Gradle", 4.0, "4.0 s"), ("Mill", 7.1, "7.1 s")]),
 ]
 
-# Figures from the agent benchmark (campaigns of 25 December 2026, JeKa 0.12.4, medium effort, 5 sessions per tool and
-# model). The bars are the medians with Opus 5.6; those with Sonnet 5.6 are in the text under them. Always show the
+# Figures from the agent benchmark (campaigns of 2 January 2027, JeKa 0.12.5, medium effort, 5 sessions per tool and
+# model). The bars are the medians with Opus 5.6; the text under them says what differs with Sonnet 5.6. Always show the
 # tokens with the times: JeKa uses the most. No figure on the size of a build's output: agents filter it.
 AGENT_BENCH = [
     dict(title="Time in builds", ctx="All the build commands run by the agent",
-         rows=[("Maven", 287, "287 s"), ("JeKa", 216, "216 s"), ("Gradle", 292, "292 s")]),
+         rows=[("Maven", 289, "289 s"), ("JeKa", 223, "223 s"), ("Gradle", 261, "261 s")]),
     dict(title="Whole session", ctx="From the first prompt to the last",
-         rows=[("Maven", 803, "803 s"), ("JeKa", 639, "639 s"), ("Gradle", 715, "715 s")]),
+         rows=[("Maven", 758, "758 s"), ("JeKa", 626, "626 s"), ("Gradle", 730, "730 s")]),
     dict(title="Tokens", ctx="Whole session, cache reads included",
-         rows=[("Maven", 1.76, "1.76M"), ("JeKa", 2.25, "2.25M"), ("Gradle", 1.61, "1.61M")]),
+         rows=[("Maven", 1.75, "1.75M"), ("JeKa", 2.12, "2.12M"), ("Gradle", 1.65, "1.65M")]),
 ]
 
 # Each card links to the README of the JeKa plugin, extension or example when there is one, else to the
@@ -955,14 +955,14 @@ def bold():
             <i class="bi bi-robot case-icon violet"></i>
             <div>
                 <h3>In the hands of an AI agent.</h3>
-                <p class="sec-sub">Another <a href="{AGENT_BENCH_URL}">open benchmark</a> gives the same work to a coding agent with each tool: create a Spring Boot app, then make it evolve, in 8 steps, starting with empty caches. Medians of 5 sessions with Opus 5.6.</p>
+                <p class="sec-sub">Another <a href="{AGENT_BENCH_URL}">open benchmark</a> gives the same work to a coding agent with each tool: create a Spring Boot app, then make it evolve, in 8 steps, starting with empty caches. Medians of 5 sessions with Opus 5.6 and JeKa 0.12.5.</p>
             </div>
         </div>
         <div class="bench three">
             {agent_bench}
         </div>
         <div class="bench-note">
-            <p><b>Less time, more tokens.</b> Sonnet 5.6 gives the same picture: 244&nbsp;s in builds with JeKa, 398&nbsp;s with Maven, 369&nbsp;s with Gradle, for 2.66M tokens against 2.49M and 2.20M. The models know Maven and Gradle far better than JeKa, whose guide they read along the way. Times vary from one session to another, and their ranges overlap.</p>
+            <p><b>Less time, more tokens with Opus 5.6.</b> With Sonnet 5.6, sessions are shorter with Gradle (641&nbsp;s) than with JeKa (689&nbsp;s) and Maven (781&nbsp;s). The models know Maven and Gradle far better than JeKa, whose guide they read along the way. Times vary from one session to another, and their ranges overlap.</p>
             <a href="{AGENT_BENCH_URL}">Read the agent report &rarr;</a>
         </div>
     </div>

@@ -31,7 +31,7 @@ To preview locally, serve the repo root with any static server, for example `pyt
     maintainer on 26 December 2026). Keep its white tile: without it, the knight's base fades into the violet background.
   - the hero shows no install command (decided by the maintainer on 26 December 2026, to keep it light): "Get started" opens the
     installation page of the docs, which leads to the Quick Start.
-  - `AGENT_BENCH`, the "In the hands of an AI agent." block, quotes the agent benchmark: update its bars and the Sonnet figures of its note with each new campaign.
+  - `AGENT_BENCH`, the "In the hands of an AI agent." block, quotes the agent benchmark: update its bars and the Sonnet sentence of its note with each new campaign. Opus is the reference (decided by the maintainer on 2 January 2027); keep the sentence on Sonnet, where Gradle is the fastest with JeKa 0.12.5.
   - Android has no place on the page while its plugin is experimental and not released: no block, no card in the tech grid (`TECHS` lists only what JeKa supports today). The figures of the AntennaPod port are in `JEKA_PORT.md` of `jeka-dev/port-AntennaPod`. Revisit once the plugin is released.
   - the "Why JeKa" block (`PILLARS`) gives three reasons, one or two short sentences each (decided by the maintainer on 26 December
     2026, to keep it light): Java instead of XML or a DSL (keep there that custom classes, a
